@@ -5,6 +5,7 @@
     <color name="yazi">#1B1C21</color>
     <color name="soluk">#5F6270</color>
     <color name="vurgu">#3D4FA8</color>
+    <color name="ikonZemin">#3D4FA8</color> <!-- koyu temada değişmez: ikon her yerde aynı görünsün -->
     <color name="vurguUzeri">#FFFFFF</color>
     <color name="izAcik">#B9C2EC</color>
     <color name="izKapali">#D9DBE3</color>
