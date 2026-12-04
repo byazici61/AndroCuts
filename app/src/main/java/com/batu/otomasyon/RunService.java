@@ -1,0 +1,28 @@
+package com.batu.otomasyon;
+import android.app.*;
+import android.content.Intent;
+import android.os.IBinder;
+import android.util.Log;
+import org.json.JSONObject;
+public class RunService extends Service {
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel("run", "Kestirme çalışıyor", NotificationManager.IMPORTANCE_LOW));
+        startForeground(1, new Notification.Builder(this, "run").setSmallIcon(android.R.drawable.ic_menu_recent_history)
+                .setContentTitle("Kestirme çalışıyor").build());
+        int id = intent == null ? -1 : intent.getIntExtra("id", -1);
+        new Thread(() -> {
+            try {
+                JSONObject a = Auto.find(this, id);
+                if (a != null) Auto.run(this, a.getJSONArray("steps"));
+            } catch (Exception e) {
+                Log.e("Otomasyon", "çalıştırma hatası", e);
+            } finally {
+                Auto.scheduleAll(this); // bir sonraki gün için yeniden kur
+                stopSelf(startId);
+            }
+        }).start();
+        return START_NOT_STICKY;
+    }
+    @Override public IBinder onBind(Intent i) { return null; }
+}
