@@ -88,6 +88,7 @@ public final class Ui {
         android.graphics.Rect caps = new android.graphics.Rect();
         t.getPaint().getTextBounds("H", 0, 1, caps);
         d.setBounds(0, 0, size, size);
+        t.setContentDescription(t.getText()); // ekran okuyucu simge yer tutucusunu (\uFFFC) okumasın
         android.text.SpannableString s = new android.text.SpannableString("\uFFFC " + t.getText());
         s.setSpan(new android.text.style.ImageSpan(d) {
             @Override public void draw(android.graphics.Canvas cv, CharSequence x, int st, int en, float left, int top, int y, int bottom, android.graphics.Paint p) {

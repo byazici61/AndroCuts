@@ -24,20 +24,35 @@ public final class StepPicker {
             {"URL"}, {"NOTIFY"}, {"VIBRATE"}, {"WAIT"}};
 
     public static void pick(Context c, Picked cb) {
-        String[] groups = c.getResources().getStringArray(R.array.step_groups);
-        new AlertDialog.Builder(c).setTitle(R.string.pick_step).setItems(groups, (d, g) -> {
-            String[] codes = GROUPS[g];
-            if (codes.length == 1) { pickCode(c, codes[0], cb); return; }
-            String[] types = c.getResources().getStringArray(R.array.step_types);
-            String[] names = new String[codes.length];
-            for (int i = 0; i < codes.length; i++) names[i] = types[Arrays.asList(Auto.STEP_CODES).indexOf(codes[i])];
-            AlertDialog[] sub = new AlertDialog[1];
-            sub[0] = new AlertDialog.Builder(c).setCustomTitle(backTitle(c, groups[g], () -> { sub[0].dismiss(); pick(c, cb); }))
-                    .setItems(names, (d2, i) -> pickCode(c, codes[i], cb)).show();
-        }).show();
+        new AlertDialog.Builder(c).setTitle(R.string.pick_step)
+                .setItems(c.getResources().getStringArray(R.array.step_groups), (d, g) -> openGroup(c, g, cb)).show();
     }
 
-    /** Solunda grup listesine dönen ← olan pencere başlığı. */
+    /** Grubun seçenekleri; tek seçenekli grup doğrudan parametresine geçer. */
+    static void openGroup(Context c, int g, Picked cb) {
+        String[] codes = GROUPS[g];
+        Runnable toList = () -> pick(c, cb);
+        if (codes.length == 1) { pickCode(c, codes[0], cb, toList); return; }
+        String[] names = new String[codes.length];
+        for (int i = 0; i < codes.length; i++) names[i] = typeName(c, codes[i]);
+        withBack(c, c.getResources().getStringArray(R.array.step_groups)[g], toList)
+                .setItems(names, (d, i) -> pickCode(c, codes[i], cb, () -> openGroup(c, g, cb))).show();
+    }
+
+    static String typeName(Context c, String code) {
+        return c.getResources().getStringArray(R.array.step_types)[Arrays.asList(Auto.STEP_CODES).indexOf(code)];
+    }
+
+    /** Başlığında bir önceki pencereye dönen ← olan pencere. Ok basılınca bu pencere kapanır, back açılır. */
+    static AlertDialog.Builder withBack(Context c, String title, Runnable back) {
+        AlertDialog[] self = new AlertDialog[1]; // create() oluşturduğu pencereyi saklar ki ok onu kapatabilsin
+        AlertDialog.Builder b = new AlertDialog.Builder(c) {
+            @Override public AlertDialog create() { return self[0] = super.create(); }
+        };
+        return b.setCustomTitle(backTitle(c, title, () -> { self[0].dismiss(); back.run(); }));
+    }
+
+    /** Solunda geri oku olan pencere başlığı. */
     static View backTitle(Context c, String title, Runnable onBack) {
         LinearLayout bar = new LinearLayout(c);
         bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -52,21 +67,22 @@ public final class StepPicker {
         return bar;
     }
 
-    /** Seçilen koda göre gereken parametreyi sorup adımı döner. */
-    static void pickCode(Context c, String code, Picked cb) {
-        String title = c.getResources().getStringArray(R.array.step_types)[Arrays.asList(Auto.STEP_CODES).indexOf(code)];
+    /** Seçilen koda göre gereken parametreyi sorup adımı döner; back: bir önceki pencereyi yeniden açar. */
+    static void pickCode(Context c, String code, Picked cb, Runnable back) {
+        String title = typeName(c, code);
         switch (code) {
-            case "OPEN": case "CLOSE": pickApp(c, pkg -> cb.on(code + ":" + pkg)); break;
+            case "OPEN": case "CLOSE": pickApp(c, back, pkg -> cb.on(code + ":" + pkg)); break;
             case "WAIT": case "VIBRATE": case "TIMEOUT":
-                askNumber(c, R.string.how_many_seconds, R.string.seconds, 1, 86400, n -> cb.on(code + ":" + n)); break;
-            case "BRIGHTNESS": askNumber(c, R.string.ask_percent, R.string.percent_hint, 0, 100, n -> cb.on(code + ":" + n)); break;
-            case "RINGER": choose(c, title, R.array.ringer_modes, Auto.RINGER_CODES, m -> cb.on(code + ":" + m)); break;
-            case "MEDIA": choose(c, title, R.array.media_actions, Auto.MEDIA_CODES, m -> cb.on(code + ":" + m)); break;
-            case "VOLUME": choose(c, title, R.array.volume_streams, Auto.VOLUME_STREAMS,
-                    st -> askNumber(c, R.string.ask_percent, R.string.percent_hint, 0, 100, n -> cb.on(code + ":" + st + ":" + n))); break;
-            case "URL": askText(c, R.string.ask_url, InputType.TYPE_TEXT_VARIATION_URI,
+                askNumber(c, title, c.getString(R.string.how_many_seconds), R.string.seconds, 1, 86400, back, n -> cb.on(code + ":" + n)); break;
+            case "BRIGHTNESS": askNumber(c, title, c.getString(R.string.ask_percent), R.string.percent_hint, 0, 100, back, n -> cb.on(code + ":" + n)); break;
+            case "RINGER": choose(c, title, R.array.ringer_modes, Auto.RINGER_CODES, back, m -> cb.on(code + ":" + m)); break;
+            case "MEDIA": choose(c, title, R.array.media_actions, Auto.MEDIA_CODES, back, m -> cb.on(code + ":" + m)); break;
+            case "VOLUME": choose(c, title, R.array.volume_streams, Auto.VOLUME_STREAMS, back,
+                    st -> askNumber(c, title, c.getString(R.string.ask_percent), R.string.percent_hint, 0, 100,
+                            () -> pickCode(c, code, cb, back), n -> cb.on(code + ":" + st + ":" + n))); break;
+            case "URL": askText(c, title, c.getString(R.string.ask_url), InputType.TYPE_TEXT_VARIATION_URI, back,
                     t -> cb.on(code + ":" + (t.contains("://") ? t : "https://" + t))); break;
-            case "NOTIFY": askText(c, R.string.ask_notify, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, t -> cb.on(code + ":" + t)); break;
+            case "NOTIFY": askText(c, title, c.getString(R.string.ask_notify), InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, back, t -> cb.on(code + ":" + t)); break;
             default: cb.on(code);
         }
     }
@@ -74,38 +90,46 @@ public final class StepPicker {
     interface Num { void on(long n); }
 
     /** Sayı sorar; boşsa bir şey eklemez, aralık dışını sınıra çeker. */
-    static void askNumber(Context c, int title, int hint, long min, long max, Num cb) {
+    static void askNumber(Context c, String title, String question, int hint, long min, long max, Runnable back, Num cb) {
         EditText e = new EditText(c);
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setHint(hint);
-        new AlertDialog.Builder(c).setTitle(title).setView(e).setPositiveButton(R.string.ok, (d, w) -> {
+        withBack(c, title, back).setMessage(question).setView(padded(c, e)).setPositiveButton(R.string.ok, (d, w) -> {
             try { cb.on(Math.max(min, Math.min(max, Long.parseLong(e.getText().toString())))); }
             catch (NumberFormatException ignored) { /* boş ya da çok uzun sayı */ }
         }).show();
     }
 
     /** Metin sorar; boşsa bir şey eklemez. */
-    static void askText(Context c, int title, int inputVariation, Picked cb) {
+    static void askText(Context c, String title, String question, int inputVariation, Runnable back, Picked cb) {
         EditText e = new EditText(c);
         e.setInputType(InputType.TYPE_CLASS_TEXT | inputVariation);
         e.setSingleLine();
-        new AlertDialog.Builder(c).setTitle(title).setView(e).setPositiveButton(R.string.ok, (d, w) -> {
+        withBack(c, title, back).setMessage(question).setView(padded(c, e)).setPositiveButton(R.string.ok, (d, w) -> {
             String t = e.getText().toString().trim();
             if (!t.isEmpty()) cb.on(t);
         }).show();
     }
 
-    /** names dizisinden seçtirip codes içindeki karşılığını döner. */
-    static void choose(Context c, String title, int names, String[] codes, Picked cb) {
-        new AlertDialog.Builder(c).setTitle(title).setItems(names, (d, i) -> cb.on(codes[i])).show();
+    /** Giriş kutusunu pencere metinleriyle aynı yatay boşluğa (24dp; EditText'in kendi 4dp'si dahil) alır. */
+    static View padded(Context c, View v) {
+        FrameLayout f = new FrameLayout(c);
+        f.setPadding(Ui.dp(c, 20), Ui.dp(c, 4), Ui.dp(c, 20), 0);
+        f.addView(v);
+        return f;
     }
 
-    public static void pickApp(Context c, Picked cb) {
+    /** names dizisinden seçtirip codes içindeki karşılığını döner. */
+    static void choose(Context c, String title, int names, String[] codes, Runnable back, Picked cb) {
+        withBack(c, title, back).setItems(names, (d, i) -> cb.on(codes[i])).show();
+    }
+
+    static void pickApp(Context c, Runnable back, Picked cb) {
         List<ResolveInfo> apps = c.getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
         TreeMap<String, String> byName = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (ResolveInfo r : apps) byName.put(r.loadLabel(c.getPackageManager()).toString(), r.activityInfo.packageName);
         String[] names = byName.keySet().toArray(new String[0]);
-        new AlertDialog.Builder(c).setTitle(R.string.pick_app).setItems(names, (d, i) -> cb.on(byName.get(names[i]))).show();
+        withBack(c, c.getString(R.string.pick_app), back).setItems(names, (d, i) -> cb.on(byName.get(names[i]))).show();
     }
 }

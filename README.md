@@ -8,7 +8,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
 ## Özellikler
 
 - Her kestirmenin bir adı, saati, çalışacağı günler ve sıralı adımları var.
-- Adım türleri (seçicide konuya göre gruplu: önce Wi-Fi, Ekran, Ses… seçilir, sonra açmak mı kapatmak mı; ← ile listeye dönülür):
+- Adım türleri (seçicide konuya göre gruplu: önce Wi-Fi, Ekran, Ses… seçilir, sonra açmak mı kapatmak mı; açılan her pencerede ← bir öncekine döner):
   - Wi-Fi aç / kapat, Bluetooth aç / kapat
   - Ekranı aç / kapat, parlaklık (%), ekran zaman aşımı (sn)
   - Feneri aç / kapat

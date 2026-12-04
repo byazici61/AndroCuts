@@ -242,6 +242,41 @@ public class UiTest {
         assertNotNull(byText(page(), "Wi-Fi kapat"));
     }
 
+    @Test public void everyFollowUpDialogHasBackToPrevious() {
+        StepsTest.installLauncherApp("com.ornek", "Örnek");
+        click(byDesc(page(), "Yeni kestirme"));
+        assertEquals("Adım ekle", byText(page(), null, "Adım ekle").getContentDescription().toString());
+        click(byText(page(), null, "Adım ekle"));
+        // Ses → Ses seviyesi → Medya → yüzde; her ← bir öncekine
+        pickItem("Ses"); pickItem("Ses seviyesi"); pickItem("Medya");
+        assertFalse(all(top().getWindow().getDecorView(), EditText.class).isEmpty());
+        back(); assertItems("Medya", "Zil", "Alarm");
+        back(); assertItems("Zil modu", "Ses seviyesi");
+        back(); assertEquals(StepPicker.GROUPS.length, shadowOf(top()).getItems().length);
+        // tek seçenekli grup (Medya kontrolü) ve sayı soran (Bekle) doğrudan grup listesine döner
+        pickItem("Medya kontrolü"); back();
+        assertEquals(StepPicker.GROUPS.length, shadowOf(top()).getItems().length);
+        pickItem("Bekle"); back();
+        assertEquals(StepPicker.GROUPS.length, shadowOf(top()).getItems().length);
+        // uygulama seçici → Uygulama alt listesi
+        pickItem("Uygulama"); pickItem("Uygulama aç");
+        assertTrue(Arrays.asList(shadowOf(top()).getItems()).contains("Örnek"));
+        back(); assertItems("Uygulama aç", "Uygulama kapat");
+        pickItem("Uygulama kapat"); pickItem("Örnek"); // ileri yol hâlâ çalışıyor
+        assertNotNull(byText(page(), "Örnek kapat"));
+    }
+
+    AlertDialog top() { return ShadowAlertDialog.getLatestAlertDialog(); }
+
+    void back() {
+        AlertDialog d = top();
+        click(byDesc(d.getWindow().getDecorView(), "Geri"));
+        assertFalse(d.isShowing());
+        idle();
+    }
+
+    void assertItems(String... items) { assertEquals(Arrays.asList(items), Arrays.asList(shadowOf(top()).getItems())); }
+
     @Test public void emptyOrInvalidInputsAddNothing() {
         click(byDesc(page(), "Yeni kestirme"));
         pickStep("Bekle"); type("");
