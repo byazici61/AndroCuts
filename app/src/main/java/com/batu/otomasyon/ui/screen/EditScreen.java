@@ -149,8 +149,8 @@ public class EditScreen extends Screen {
                     if (idx < steps.size() - 1) info.addAction(new AccessibilityAction(R.id.step_down, "Aşağı taşı"));
                 }
                 @Override public boolean performAccessibilityAction(View host, int action, Bundle args) {
-                    if (action == R.id.step_up) { move(idx, idx - 1); return true; }
-                    if (action == R.id.step_down) { move(idx, idx + 1); return true; }
+                    if (action == R.id.step_up) { if (idx > 0) move(idx, idx - 1); return idx > 0; }
+                    if (action == R.id.step_down) { if (idx < steps.size() - 1) move(idx, idx + 1); return idx < steps.size() - 1; }
                     return super.performAccessibilityAction(host, action, args);
                 }
             });

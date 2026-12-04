@@ -70,14 +70,18 @@ app/src/main/java/com/batu/otomasyon/
   WakeActivity.java   Ekranı açıp kilit ekranını geçme
   BootReceiver.java   Açılışta alarmları yeniden kurma
   AdminReceiver.java  Cihaz yöneticisi (ekranı kapatma)
-app/src/test/.../NextTest.java   Zamanlama ve gün metni testleri
+app/src/test/.../
+  NextTest.java    Zamanlama ve gün metni
+  StepsTest.java   Her adım türü (Wi-Fi, ekran, uygulama aç/kapat, bekle) ve adım metinleri
+  StoreTest.java   Ekleme, düzenleme, açma/kapama, silme, alarm kurma, açılışta yeniden kurma
+  UiTest.java      Ekrandaki tüm eylemler: çalıştır, anahtar, sil, ekle, düzenle, saat, günler, sıralama, adım seçici, geri
 kur.sh                           Derle + kur + izinleri ver
 ```
 
 **Yeni sayfa:** `ui/screen/` altında `Screen`'den türet, `act.open(new XScreen(act))` ile aç; geri tuşu kapatır.
 **Yeni bileşen:** `ui/component/` altında bir `View` alt sınıfı yaz, ortak stil için `Ui` yardımcılarını kullan.
 
-Testler:
+Testler (Robolectric ile bilgisayarda çalışır, telefon gerekmez; her yeni özellik testiyle gelir):
 
 ```bash
 ./gradlew testDebugUnitTest

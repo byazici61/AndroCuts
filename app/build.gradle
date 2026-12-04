@@ -11,5 +11,9 @@ android {
         versionName '1.0'
     }
     lint { abortOnError false; checkReleaseBuilds false }
+    testOptions { unitTests.includeAndroidResources = true } // Robolectric R.color vb. okusun
 }
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1' // Android API'lerini JVM'de taklit eder; telefon gerekmez
+}
