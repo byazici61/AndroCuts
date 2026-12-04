@@ -14,7 +14,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
   - Herhangi bir uygulamayı aç / kapat (zorla durdur)
   - N saniye bekle
 - ▶ ile kestirme hemen çalıştırılabilir; anahtarla açılıp kapatılır.
-- Karta dokununca düzenlenir, uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
+- Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır), uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
 - Koyu, yumuşak renkli arayüz.
 
@@ -60,11 +60,11 @@ app/src/main/java/com/batu/otomasyon/
   MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu)
   Auto.java           Saklama (load/save/add/update), zamanlama (next), adımlar, metin biçimleri
   ui/
-    Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, toast)
+    Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, label, card, button, toast)
     Screen.java       Sayfa taban sınıfı: build() + onResume()
-    screen/           Sayfalar — HomeScreen: kestirme listesi
-    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab
-    dialog/           Pencereler — EditDialog (ekle/düzenle), StepPicker (adım/uygulama seçimi)
+    screen/           Sayfalar — HomeScreen: kestirme listesi, EditScreen: ekleme/düzenleme formu
+    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, DayPicker
+    dialog/           Pencereler — StepPicker (adım/uygulama seçimi)
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma
   WakeActivity.java   Ekranı açıp kilit ekranını geçme

@@ -7,14 +7,13 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
 import com.batu.otomasyon.*;
-import com.batu.otomasyon.ui.dialog.EditDialog;
 import java.util.Locale;
 import org.json.JSONObject;
 import static com.batu.otomasyon.ui.Ui.*;
 
 /** Tek kestirme kartı: saat, ad, günler, adımlar, ▶ çalıştır, aç/kapa anahtarı. Dokun: düzenle, uzun bas: sil. */
 public class ShortcutCard extends LinearLayout {
-    public ShortcutCard(Context c, JSONObject o, Runnable onChanged) {
+    public ShortcutCard(Context c, JSONObject o, Runnable onChanged, OnClickListener onEdit) {
         super(c);
         int id = o.optInt("id");
         setGravity(Gravity.CENTER_VERTICAL);
@@ -53,7 +52,7 @@ public class ShortcutCard extends LinearLayout {
         sw.setOnCheckedChangeListener((v, on) -> { Auto.update(c, id, x -> x.put("enabled", on)); onChanged.run(); });
         addView(sw);
 
-        setOnClickListener(v -> EditDialog.show(c, o, onChanged));
+        setOnClickListener(onEdit);
         setOnLongClickListener(v -> {
             new AlertDialog.Builder(c).setMessage("\"" + o.optString("name") + "\" silinsin mi?")
                     .setPositiveButton("Sil", (d, w) -> { Auto.update(c, id, x -> null); onChanged.run(); })

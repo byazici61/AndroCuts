@@ -6,7 +6,6 @@ import android.widget.*;
 import com.batu.otomasyon.*;
 import com.batu.otomasyon.ui.Screen;
 import com.batu.otomasyon.ui.component.*;
-import com.batu.otomasyon.ui.dialog.EditDialog;
 import org.json.JSONArray;
 import static com.batu.otomasyon.ui.Ui.*;
 
@@ -33,7 +32,7 @@ public class HomeScreen extends Screen {
 
         FrameLayout frame = new FrameLayout(act);
         frame.addView(sv);
-        frame.addView(new Fab(act, "+", "Yeni kestirme", v -> EditDialog.show(act, null, this::onResume)), Fab.bottomEnd(act));
+        frame.addView(new Fab(act, "+", "Yeni kestirme", v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
         return frame;
     }
 
@@ -41,6 +40,9 @@ public class HomeScreen extends Screen {
         banner.refresh();
         list.removeAllViews();
         JSONArray a = Auto.load(act);
-        for (int i = 0; i < a.length(); i++) list.addView(new ShortcutCard(act, a.optJSONObject(i), this::onResume));
+        for (int i = 0; i < a.length(); i++) {
+            org.json.JSONObject o = a.optJSONObject(i);
+            list.addView(new ShortcutCard(act, o, this::onResume, v -> act.open(new EditScreen(act, o))));
+        }
     }
 }

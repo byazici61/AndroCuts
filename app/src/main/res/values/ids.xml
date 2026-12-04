@@ -1,0 +1,4 @@
+<resources>
+    <item name="step_up" type="id"/>
+    <item name="step_down" type="id"/>
+</resources>

@@ -1,0 +1,209 @@
+package com.batu.otomasyon.ui.screen;
+
+import android.app.TimePickerDialog;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.*;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
+import android.widget.*;
+import com.batu.otomasyon.*;
+import com.batu.otomasyon.ui.Screen;
+import com.batu.otomasyon.ui.component.DayPicker;
+import com.batu.otomasyon.ui.dialog.StepPicker;
+import java.util.*;
+import org.json.*;
+import static com.batu.otomasyon.ui.Ui.*;
+
+/** Kestirme ekleme / düzenleme sayfası. src null ise yeni kestirme. Geri tuşu = vazgeç. */
+public class EditScreen extends Screen {
+    private final JSONObject src;
+    private String name;
+    private int h, m, days;
+    private final List<String> steps = new ArrayList<>();
+    private LinearLayout stepBox;
+    private int dragging = -1; // sürüklenen adımın o anki sırası
+
+    public EditScreen(MainActivity act, JSONObject src) {
+        super(act);
+        this.src = src;
+        name = src == null ? "" : src.optString("name");
+        h = src == null ? 9 : src.optInt("h");
+        m = src == null ? 0 : src.optInt("m");
+        days = src == null ? 0b0011111 : src.optInt("days");
+        if (src != null) { JSONArray s = src.optJSONArray("steps"); for (int i = 0; i < s.length(); i++) steps.add(s.optString(i)); }
+    }
+
+    @Override public View build() {
+        LinearLayout root = vbox(act);
+        root.setPadding(dp(act, 16), dp(act, 8), dp(act, 16), dp(act, 24));
+
+        // Üst çubuk: geri + başlık
+        LinearLayout bar = new LinearLayout(act);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(0, dp(act, 12), 0, 0);
+        TextView back = text(act, "←", 24, R.color.yazi);
+        back.setGravity(Gravity.CENTER);
+        back.setContentDescription("Vazgeç");
+        back.setOnClickListener(v -> act.onBackPressed());
+        bar.addView(back, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+        TextView title = text(act, src == null ? "Yeni kestirme" : "Kestirmeyi düzenle", 22, R.color.yazi);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setPadding(dp(act, 4), 0, 0, 0);
+        bar.addView(title);
+        root.addView(bar);
+
+        // İsim
+        root.addView(label(act, "İsim"));
+        LinearLayout nameCard = card(act);
+        EditText nameIn = new EditText(act);
+        nameIn.setText(name);
+        nameIn.setHint("Örn. Mesai başı");
+        nameIn.setHintTextColor(act.getColor(R.color.soluk));
+        nameIn.setTextColor(act.getColor(R.color.yazi));
+        nameIn.setTextSize(18);
+        nameIn.setBackground(null);
+        nameIn.setSingleLine();
+        nameIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        nameIn.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) { name = s.toString(); }
+        });
+        nameCard.addView(nameIn);
+        root.addView(nameCard);
+
+        // Saat
+        root.addView(label(act, "Saat"));
+        LinearLayout timeCard = card(act);
+        TextView time = text(act, hm(), 48, R.color.yazi);
+        time.setTypeface(null, Typeface.BOLD);
+        timeCard.addView(time);
+        timeCard.addView(text(act, "Değiştirmek için dokun", 13, R.color.soluk));
+        timeCard.setContentDescription("Saat " + hm() + ", değiştirmek için dokun");
+        timeCard.setOnClickListener(v -> new TimePickerDialog(act, (tp, hh, mm) -> {
+            h = hh; m = mm;
+            time.setText(hm());
+            timeCard.setContentDescription("Saat " + hm() + ", değiştirmek için dokun");
+        }, h, m, true).show());
+        root.addView(timeCard);
+
+        // Günler
+        root.addView(label(act, "Günler"));
+        LinearLayout dayCard = card(act);
+        TextView daySummary = text(act, Auto.days(days), 14, R.color.soluk);
+        daySummary.setPadding(dp(act, 4), dp(act, 10), 0, 0);
+        dayCard.addView(new DayPicker(act, days, d -> { days = d; daySummary.setText(Auto.days(d)); }));
+        dayCard.addView(daySummary);
+        root.addView(dayCard);
+
+        // Adımlar
+        root.addView(label(act, "Adımlar"));
+        stepBox = card(act);
+        stepBox.setOnDragListener(this::onStepDrag);
+        root.addView(stepBox);
+        renderSteps();
+        TextView addStep = button(act, "+ Adım ekle", false, v -> StepPicker.pick(act, s -> { steps.add(s); renderSteps(); }));
+        LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
+        addLp.topMargin = dp(act, 10);
+        root.addView(addStep, addLp);
+
+        // Kaydet
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
+        saveLp.topMargin = dp(act, 28);
+        root.addView(button(act, "Kaydet", true, v -> save()), saveLp);
+
+        ScrollView sv = new ScrollView(act);
+        sv.addView(root);
+        return sv;
+    }
+
+    private String hm() { return String.format(Locale.ROOT, "%02d:%02d", h, m); }
+
+    private void renderSteps() {
+        stepBox.removeAllViews();
+        if (steps.isEmpty()) {
+            TextView empty = text(stepBox.getContext(), "Henüz adım yok. Aşağıdan ekle.", 15, R.color.soluk);
+            empty.setPadding(0, dp(act, 8), 0, dp(act, 8));
+            stepBox.addView(empty);
+            return;
+        }
+        for (int i = 0; i < steps.size(); i++) {
+            int idx = i;
+            LinearLayout row = new LinearLayout(act);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(act, 6), 0, dp(act, 6));
+            row.setAlpha(i == dragging ? 0.3f : 1f);
+            row.setOnLongClickListener(v -> {
+                dragging = idx;
+                v.startDragAndDrop(null, new View.DragShadowBuilder(v), null, 0);
+                v.setAlpha(0.3f);
+                return true;
+            });
+            row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    if (idx > 0) info.addAction(new AccessibilityAction(R.id.step_up, "Yukarı taşı"));
+                    if (idx < steps.size() - 1) info.addAction(new AccessibilityAction(R.id.step_down, "Aşağı taşı"));
+                }
+                @Override public boolean performAccessibilityAction(View host, int action, Bundle args) {
+                    if (action == R.id.step_up) { move(idx, idx - 1); return true; }
+                    if (action == R.id.step_down) { move(idx, idx + 1); return true; }
+                    return super.performAccessibilityAction(host, action, args);
+                }
+            });
+            TextView handle = text(act, "≡", 20, R.color.soluk);
+            handle.setPadding(0, 0, dp(act, 10), 0);
+            row.addView(handle);
+            TextView num = text(act, String.valueOf(i + 1), 13, R.color.vurgu);
+            num.setGravity(Gravity.CENTER);
+            num.setTypeface(null, Typeface.BOLD);
+            num.setBackground(shape(act, GradientDrawable.OVAL, R.color.bg, 0));
+            row.addView(num, new LinearLayout.LayoutParams(dp(act, 30), dp(act, 30)));
+            TextView lbl = text(act, Auto.label(act, steps.get(i)), 16, R.color.yazi);
+            lbl.setPadding(dp(act, 12), 0, dp(act, 8), 0);
+            row.addView(lbl, new LinearLayout.LayoutParams(0, -2, 1));
+            TextView del = text(act, "✕", 16, R.color.soluk);
+            del.setGravity(Gravity.CENTER);
+            del.setContentDescription("Adımı sil: " + Auto.label(act, steps.get(i)));
+            del.setOnClickListener(v -> { steps.remove(idx); renderSteps(); });
+            row.addView(del, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+            stepBox.addView(row);
+        }
+    }
+
+    private void move(int from, int to) {
+        steps.add(to, steps.remove(from));
+        renderSteps();
+    }
+
+    /** Sürüklerken parmağın altındaki satırın yerine geçer; satırlar anlık yer değiştirir. */
+    private boolean onStepDrag(View box, DragEvent e) {
+        switch (e.getAction()) {
+            case DragEvent.ACTION_DRAG_STARTED:
+                return dragging >= 0; // yalnızca bu listeden başlayan sürüklemeler
+            case DragEvent.ACTION_DRAG_LOCATION:
+                if (box.isLayoutRequested()) return true; // yeni satırların yeri henüz hesaplanmadı
+                int to = stepBox.getChildCount() - 1;
+                for (int i = 0; i < stepBox.getChildCount(); i++)
+                    if (e.getY() < stepBox.getChildAt(i).getBottom()) { to = i; break; }
+                if (to != dragging) { int from = dragging; dragging = to; move(from, to); }
+                return true;
+            case DragEvent.ACTION_DRAG_ENDED:
+                dragging = -1;
+                renderSteps();
+                return true;
+        }
+        return true;
+    }
+
+    private void save() {
+        String n = name.trim();
+        JSONObject o = Auto.make(0, n.isEmpty() ? "Kestirme" : n, h, m, days, steps.toArray(new String[0]));
+        if (src == null) Auto.add(act, o);
+        else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled")));
+        act.onBackPressed(); // listeye dön; HomeScreen.onResume tazeler
+    }
+}
