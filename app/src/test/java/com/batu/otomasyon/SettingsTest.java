@@ -125,5 +125,6 @@ public class SettingsTest {
         s.onStartCommand(new android.content.Intent(), 0, 1);
         android.app.Notification n = shadowOf(s).getLastForegroundNotification();
         assertEquals("Shortcut running", n.extras.getString(android.app.Notification.EXTRA_TITLE));
+        assertEquals(R.drawable.ic_notify, n.getSmallIcon().getResId()); // uygulama ikonuyla uyumlu simge
     }
 }

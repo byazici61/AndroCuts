@@ -228,7 +228,7 @@ public class Auto {
                 NotificationManager nm = c.getSystemService(NotificationManager.class);
                 nm.createNotificationChannel(new NotificationChannel("notify", c.getString(R.string.notif_channel_reminders), NotificationManager.IMPORTANCE_HIGH));
                 nm.notify((int) System.currentTimeMillis(), new Notification.Builder(c, "notify")
-                        .setSmallIcon(android.R.drawable.ic_menu_recent_history).setContentTitle(p[1]).setAutoCancel(true).build());
+                        .setSmallIcon(R.drawable.ic_notify).setContentTitle(p[1]).setAutoCancel(true).build());
                 break;
             }
             case "VIBRATE":

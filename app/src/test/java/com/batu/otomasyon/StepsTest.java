@@ -219,6 +219,7 @@ public class StepsTest {
         java.util.List<android.app.Notification> all = shadowOf(app.getSystemService(android.app.NotificationManager.class)).getAllNotifications();
         assertEquals(1, all.size());
         assertEquals("Mesai bitti: çıkış yap", all.get(0).extras.getString(android.app.Notification.EXTRA_TITLE));
+        assertEquals(R.drawable.ic_notify, all.get(0).getSmallIcon().getResId());
     }
 
     @Test public void vibrate() throws Exception {
