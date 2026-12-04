@@ -9,6 +9,7 @@ import android.os.PowerManager;
 import android.util.Log;
 import org.json.*;
 import java.util.Calendar;
+import java.util.StringJoiner;
 
 /** Otomasyonların saklanması, zamanlanması ve adımların çalıştırılması. */
 public class Auto {
@@ -17,7 +18,7 @@ public class Auto {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("auto", Context.MODE_PRIVATE); }
 
-    static JSONArray load(Context c) {
+    public static JSONArray load(Context c) {
         SharedPreferences p = prefs(c);
         if (!p.contains("list")) { // ilk açılışta örnek otomasyonlar
             JSONArray seed = new JSONArray();
@@ -29,9 +30,9 @@ public class Auto {
         try { return new JSONArray(p.getString("list", "[]")); } catch (JSONException e) { return new JSONArray(); }
     }
 
-    static void save(Context c, JSONArray a) { prefs(c).edit().putString("list", a.toString()).commit(); }
+    public static void save(Context c, JSONArray a) { prefs(c).edit().putString("list", a.toString()).commit(); }
 
-    static JSONObject make(int id, String name, int h, int m, int days, String... steps) {
+    public static JSONObject make(int id, String name, int h, int m, int days, String... steps) {
         try {
             JSONObject o = new JSONObject().put("id", id).put("name", name).put("h", h).put("m", m)
                     .put("days", days).put("enabled", true);
@@ -39,6 +40,33 @@ public class Auto {
             for (String x : steps) s.put(x);
             return o.put("steps", s);
         } catch (JSONException e) { throw new RuntimeException(e); }
+    }
+
+    public interface Change { JSONObject apply(JSONObject o) throws JSONException; }
+
+    /** id'li kestirmeyi değiştirir (null dönerse siler), kaydeder ve alarmları yeniden kurar. */
+    public static void update(Context c, int id, Change ch) {
+        JSONArray a = load(c), out = new JSONArray();
+        try {
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                JSONObject n = o.getInt("id") == id ? ch.apply(o) : o;
+                if (n != null) out.put(n);
+                else c.getSystemService(AlarmManager.class).cancel(pending(c, id));
+            }
+        } catch (JSONException e) { throw new RuntimeException(e); }
+        save(c, out);
+        scheduleAll(c);
+    }
+
+    /** Yeni kestirmeye boş bir id verip ekler ve alarmları yeniden kurar. */
+    public static void add(Context c, JSONObject o) {
+        JSONArray a = load(c);
+        int max = 0;
+        for (int i = 0; i < a.length(); i++) max = Math.max(max, a.optJSONObject(i).optInt("id"));
+        try { a.put(o.put("id", max + 1)); } catch (JSONException e) { throw new RuntimeException(e); }
+        save(c, a);
+        scheduleAll(c);
     }
 
     static JSONObject find(Context c, int id) {
@@ -67,7 +95,7 @@ public class Auto {
         return PendingIntent.getForegroundService(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static void scheduleAll(Context c) {
+    public static void scheduleAll(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         JSONArray a = load(c);
@@ -136,7 +164,7 @@ public class Auto {
         } catch (Exception e) { return pkg; }
     }
 
-    static String label(Context c, String s) {
+    public static String label(Context c, String s) {
         String[] p = s.split(":", 2);
         switch (p[0]) {
             case "WIFI_ON": return "Wi-Fi aç";
@@ -148,5 +176,22 @@ public class Auto {
             case "WAIT": return p[1] + " sn bekle";
         }
         return s;
+    }
+
+    public static final String[] DAYS = {"Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"};
+
+    public static String days(int d) {
+        if (d == 0b1111111) return "Her gün";
+        if (d == 0b0011111) return "Hafta içi";
+        if (d == 0) return "Gün seçilmedi (çalışmaz)";
+        StringJoiner j = new StringJoiner(" ");
+        for (int i = 0; i < 7; i++) if ((d & (1 << i)) != 0) j.add(DAYS[i]);
+        return j.toString();
+    }
+
+    public static String steps(Context c, JSONArray s) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) b.append(i == 0 ? "" : " → ").append(label(c, s.optString(i)));
+        return b.length() == 0 ? "(adım yok)" : b.toString();
     }
 }

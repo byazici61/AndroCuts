@@ -9,7 +9,7 @@ import java.util.List;
 
 /** Ayarlar'daki "Zorla durdur" düğmesine basarak uygulamayı gerçekten kapatır (root gerektirmez). */
 public class ClickService extends AccessibilityService {
-    static volatile ClickService instance;
+    public static volatile ClickService instance;
     @Override protected void onServiceConnected() { instance = this; }
     @Override public void onDestroy() { instance = null; super.onDestroy(); }
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {}

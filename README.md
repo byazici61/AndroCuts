@@ -57,16 +57,25 @@ Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yenid
 
 ```
 app/src/main/java/com/batu/otomasyon/
-  MainActivity.java   Arayüz: liste, düzenleme penceresi, adım/uygulama seçimi
-  Auto.java           Saklama, zamanlama (next), adımların çalıştırılması
+  MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu)
+  Auto.java           Saklama (load/save/add/update), zamanlama (next), adımlar, metin biçimleri
+  ui/
+    Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, toast)
+    Screen.java       Sayfa taban sınıfı: build() + onResume()
+    screen/           Sayfalar — HomeScreen: kestirme listesi
+    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab
+    dialog/           Pencereler — EditDialog (ekle/düzenle), StepPicker (adım/uygulama seçimi)
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma
   WakeActivity.java   Ekranı açıp kilit ekranını geçme
   BootReceiver.java   Açılışta alarmları yeniden kurma
   AdminReceiver.java  Cihaz yöneticisi (ekranı kapatma)
-app/src/test/.../NextTest.java   Zamanlama hesabı testleri
+app/src/test/.../NextTest.java   Zamanlama ve gün metni testleri
 kur.sh                           Derle + kur + izinleri ver
 ```
+
+**Yeni sayfa:** `ui/screen/` altında `Screen`'den türet, `act.open(new XScreen(act))` ile aç; geri tuşu kapatır.
+**Yeni bileşen:** `ui/component/` altında bir `View` alt sınıfı yaz, ortak stil için `Ui` yardımcılarını kullan.
 
 Testler:
 
