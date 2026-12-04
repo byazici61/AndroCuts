@@ -39,12 +39,14 @@ public class UiTest {
     // --- Ana sayfa ---
 
     @Test public void emptyHomeShowsHint() {
-        assertNull(byText(page(), "Henüz kestirme yok. + ile ekle."));
+        assertNull(visible(byText(page(), "Henüz kestirme yok")));
         Auto.save(act, new JSONArray());
         ctl.pause().resume();
-        assertNotNull(byText(page(), "Henüz kestirme yok. + ile ekle."));
+        assertNotNull(visible(byText(page(), "Henüz kestirme yok")));
         assertEquals(0, all(page(), ShortcutCard.class).size());
     }
+
+    static View visible(View v) { return v != null && v.isShown() ? v : null; }
 
     @Test public void homeListsShortcuts() {
         assertEquals(2, all(page(), ShortcutCard.class).size());
@@ -165,6 +167,18 @@ public class UiTest {
     }
 
     // --- Ekleme / düzenleme sayfası ---
+
+    @Test public void rotatingKeepsOpenFormAndItsInput() {
+        click(byDesc(page(), "Yeni kestirme"));
+        name("Sabah"); pickStep("Wi-Fi aç");
+        android.content.res.Configuration land = new android.content.res.Configuration(act.getResources().getConfiguration());
+        land.orientation = android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        ctl.configurationChange(land);
+        assertSame("Activity yeniden kurulmamalı", act, ctl.get());
+        assertNotNull("form açık kalmalı", byText(page(), "Yeni kestirme"));
+        assertEquals("Sabah", all(page(), EditText.class).get(0).getText().toString());
+        assertNotNull(byText(page(), "Wi-Fi aç"));
+    }
 
     @Test public void saveAndRunNeedNameAndAStep() {
         click(byDesc(page(), "Yeni kestirme"));

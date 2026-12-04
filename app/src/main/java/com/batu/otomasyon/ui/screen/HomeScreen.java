@@ -11,7 +11,7 @@ import static com.batu.otomasyon.ui.Ui.*;
 
 /** Ana sayfa: başlık + ayarlar paneli, izin uyarısı, kestirme listesi, yeni ekleme butonu. */
 public class HomeScreen extends Screen {
-    private LinearLayout list;
+    private LinearLayout list, empty;
     private PermissionBanner banner;
     private SettingsDrawer settings;
 
@@ -40,9 +40,33 @@ public class HomeScreen extends Screen {
 
         FrameLayout frame = new FrameLayout(act);
         frame.addView(sv);
+        empty = emptyState();
+        frame.addView(empty, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         frame.addView(new Fab(act, R.drawable.ic_add, act.getString(R.string.new_shortcut), v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
         frame.addView(settings, new FrameLayout.LayoutParams(-1, -1)); // en üstte: açılınca her şeyin üstünü örter
         return frame;
+    }
+
+    /** Liste boşken ekranın ortasında: daire içinde saat simgesi, başlık ve ipucu. */
+    private LinearLayout emptyState() {
+        LinearLayout box = vbox(act);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(act, 40), 0, dp(act, 40), 0);
+        ImageView ic = icon(act, R.drawable.ic_schedule, R.color.vurgu, null, null);
+        ic.setBackground(shape(act, android.graphics.drawable.GradientDrawable.OVAL, R.color.kart, 0));
+        ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ic.setPadding(dp(act, 22), dp(act, 22), dp(act, 22), dp(act, 22));
+        box.addView(ic, new LinearLayout.LayoutParams(dp(act, 88), dp(act, 88)));
+        TextView t = text(act, act.getString(R.string.no_shortcuts_yet), 19, R.color.yazi);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(act, 20), 0, dp(act, 6));
+        box.addView(t);
+        TextView hint = text(act, act.getString(R.string.no_shortcuts_hint), 14, R.color.soluk);
+        hint.setGravity(Gravity.CENTER);
+        hint.setLineSpacing(0, 1.2f);
+        box.addView(hint);
+        return box;
     }
 
     @Override public boolean onBack() {
@@ -59,11 +83,7 @@ public class HomeScreen extends Screen {
         banner.refresh();
         list.removeAllViews();
         JSONArray a = Auto.load(act);
-        if (a.length() == 0) {
-            TextView empty = text(act, act.getString(R.string.no_shortcuts_yet), 15, R.color.soluk);
-            empty.setPadding(dp(act, 4), dp(act, 16), dp(act, 4), 0);
-            list.addView(empty);
-        }
+        empty.setVisibility(a.length() == 0 ? View.VISIBLE : View.GONE);
         for (int i = 0; i < a.length(); i++) {
             org.json.JSONObject o = a.optJSONObject(i);
             ShortcutCard card = new ShortcutCard(act, o, this::onResume, v -> act.open(new EditScreen(act, o)));

@@ -50,7 +50,8 @@
     <string name="steps">Steps</string>
     <string name="add_step">Add step</string>
     <string name="no_steps_yet">No steps yet. Add one below.</string>
-    <string name="no_shortcuts_yet">No shortcuts yet. Add one with +.</string>
+    <string name="no_shortcuts_yet">No shortcuts yet</string>
+    <string name="no_shortcuts_hint">Tap + at the bottom right to set up your first one: pick a time and the steps to run.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="delete_step">Delete step: %1$s</string>

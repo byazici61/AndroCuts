@@ -47,7 +47,8 @@
     <string name="steps">Adımlar</string>
     <string name="add_step">Adım ekle</string>
     <string name="no_steps_yet">Henüz adım yok. Aşağıdan ekle.</string>
-    <string name="no_shortcuts_yet">Henüz kestirme yok. + ile ekle.</string>
+    <string name="no_shortcuts_yet">Henüz kestirme yok</string>
+    <string name="no_shortcuts_hint">İlkini kurmak için sağ alttaki + butonuna dokun; bir saat ve çalışacak adımları seç.</string>
     <string name="move_up">Yukarı taşı</string>
     <string name="move_down">Aşağı taşı</string>
     <string name="delete_step">Adımı sil: %1$s</string>

@@ -15,7 +15,10 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <application android:label="@string/app_name" android:icon="@android:drawable/ic_menu_recent_history"
         android:theme="@style/Tema">
-        <activity android:name=".MainActivity" android:exported="true">
+        <!-- Döndürmede Activity yeniden kurulmasın: sayfa yığını (açık form) kaybolup ana sayfaya düşüyordu.
+             Görünümler kodla ve esnek ölçülerle kurulu, yeni boyuta kendiliğinden uyar. -->
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
