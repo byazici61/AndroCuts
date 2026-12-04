@@ -9,6 +9,8 @@ adb shell dpm set-active-admin --user 0 $P/.AdminReceiver || true   # ekranı ka
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow                  # arka plandan uygulama açma
 adb shell appops set $P RUN_ANY_IN_BACKGROUND allow
 adb shell dumpsys deviceidle whitelist +$P                         # pil kısıtlaması yok
+adb shell cmd notification allow_dnd $P                          # zil modu, Rahatsız Etmeyin
+adb shell appops set $P WRITE_SETTINGS allow                       # parlaklık, ekran zaman aşımı
 CUR=$(adb shell settings get secure enabled_accessibility_services)
 case "$CUR" in *$P*) ;; null|"") adb shell settings put secure enabled_accessibility_services $P/$P.ClickService ;;
   *) adb shell settings put secure enabled_accessibility_services "$CUR:$P/$P.ClickService" ;; esac

@@ -25,6 +25,8 @@ public class PermissionBanner extends TextView {
         if (!admin) miss.append(c.getString(R.string.perm_admin)).append('\n');
         if (!overlay) miss.append(c.getString(R.string.perm_overlay)).append('\n');
         if (!battery) miss.append(c.getString(R.string.perm_battery)).append('\n');
+        if (!c.getSystemService(android.app.NotificationManager.class).isNotificationPolicyAccessGranted()) miss.append(c.getString(R.string.perm_dnd)).append('\n');
+        if (!Settings.System.canWrite(c)) miss.append(c.getString(R.string.perm_settings)).append('\n');
         if (ClickService.instance == null) miss.append(c.getString(R.string.perm_access)).append('\n');
         setText(miss.length() == 0 ? "" : miss + c.getString(R.string.perm_fix));
         setVisibility(miss.length() == 0 ? View.GONE : View.VISIBLE);

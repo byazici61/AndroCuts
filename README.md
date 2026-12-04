@@ -9,9 +9,14 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
 
 - Her kestirmenin bir adı, saati, çalışacağı günler ve sıralı adımları var.
 - Adım türleri:
-  - Wi-Fi aç / kapat
-  - Ekranı aç / kapat
+  - Wi-Fi aç / kapat, Bluetooth aç / kapat
+  - Ekranı aç / kapat, parlaklık (%), ekran zaman aşımı (sn)
+  - Feneri aç / kapat
+  - Zil modu (normal / titreşim / sessiz), ses seviyesi (medya / zil / alarm, %), Rahatsız Etmeyin aç / kapat
+  - Medya kontrolü (çal/duraklat, sonraki, önceki): o an çalan uygulamaya gider
   - Herhangi bir uygulamayı aç / kapat (zorla durdur)
+  - Bağlantı aç (ör. Teams toplantı linki; `https://` yazılmazsa eklenir)
+  - Bildirim göster (hatırlatma), titret (sn)
   - N saniye bekle
 - ▶ ile kestirme hemen çalıştırılabilir; anahtarla açılıp kapatılır.
 - Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır), uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
@@ -35,6 +40,9 @@ Bu betik uygulamayı derler, bağlı telefona kurar ve şu izinleri ADB ile veri
 | `SYSTEM_ALERT_WINDOW` | Arka plandan uygulama / ekran açma |
 | Pil optimizasyonu istisnası | Alarmların gecikmemesi |
 | Erişilebilirlik servisi | Uygulamaları "Durmaya zorla" ile kapatma |
+| Rahatsız Etmeyin erişimi (`cmd notification allow_dnd`) | Zil modu, ses seviyesi, Rahatsız Etmeyin |
+| `WRITE_SETTINGS` | Parlaklık, ekran zaman aşımı |
+| Bildirim, Bluetooth, titreşim | Kurulumda `-g` ile otomatik verilir |
 
 Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yeniden çalıştırmak yeterli.
 
@@ -44,6 +52,11 @@ Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yenid
 - **Wi-Fi:** `WifiManager.setWifiEnabled`. Android 10+ hedefleyen uygulamalara bu kapalı olduğu için uygulama bilerek `targetSdk 28` ile derleniyor.
 - **Ekranı açma:** Wake lock + `WakeActivity` (ekranı açar, kilit ekranını geçmeye çalışır).
 - **Ekranı kapatma:** Cihaz yöneticisi ile `lockNow()`.
+- **Bluetooth:** `BluetoothAdapter.enable/disable` (yine `targetSdk 28` sayesinde izinli).
+- **Fener:** `CameraManager.setTorchMode`, flaşı olan ilk kamerada.
+- **Ses / zil / Rahatsız Etmeyin:** `AudioManager` ve `NotificationManager.setInterruptionFilter` (Rahatsız Etmeyin "Öncelikli" moda alınır; istisnaların korunur).
+- **Parlaklık / zaman aşımı:** `Settings.System`; parlaklık elle moda alınır.
+- **Medya:** `AudioManager.dispatchMediaKeyEvent` ile medya tuşu basılır.
 - **Uygulama kapatma:** `ClickService` (erişilebilirlik servisi) Ayarlar → Uygulama bilgisi ekranını açıp "Durmaya zorla" → "Tamam"a basar. Kapatma sırasında ekran birkaç saniye açılır.
 - **Saklama:** Kestirmeler `SharedPreferences` içinde JSON olarak tutulur.
 

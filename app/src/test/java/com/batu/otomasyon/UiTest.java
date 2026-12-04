@@ -74,6 +74,7 @@ public class UiTest {
         shadowOf(act.getSystemService(DevicePolicyManager.class)).setActiveAdmin(new ComponentName(act, AdminReceiver.class));
         ShadowSettings.setCanDrawOverlays(true);
         shadowOf(act.getSystemService(android.os.PowerManager.class)).setIgnoringBatteryOptimizations(act.getPackageName(), true);
+        shadowOf(act.getSystemService(NotificationManager.class)).setNotificationPolicyAccessGranted(true);
         ClickService.instance = Robolectric.setupService(ClickService.class);
         ctl.pause().resume();
         assertEquals(View.GONE, banner.getVisibility());
@@ -149,47 +150,92 @@ public class UiTest {
         StepsTest.installLauncherApp("com.ornek", "Örnek");
         click(byDesc(page(), "Yeni kestirme"));
         assertNotNull(byText(page(), "Henüz adım yok. Aşağıdan ekle."));
-        String[] simple = {"Wi-Fi aç", "Wi-Fi kapat", "Ekranı aç", "Ekranı kapat"};
-        for (int i = 0; i < simple.length; i++) { pickStep(i); assertNotNull(byText(page(), simple[i])); }
+        String[] simple = {"Wi-Fi aç", "Wi-Fi kapat", "Bluetooth aç", "Bluetooth kapat", "Ekranı aç", "Ekranı kapat",
+                "Feneri aç", "Feneri kapat", "Rahatsız Etmeyin aç", "Rahatsız Etmeyin kapat"};
+        for (String s : simple) { pickStep(s); assertNotNull(s, byText(page(), s)); }
 
-        pickStep(4); // Uygulama aç → uygulama listesi
-        pickItem("Örnek");
+        pickStep("Uygulama aç"); pickItem("Örnek");
         assertNotNull(byText(page(), "Örnek aç"));
-        pickStep(5); // Uygulama kapat
-        pickItem("Örnek");
+        pickStep("Uygulama kapat"); pickItem("Örnek");
         assertNotNull(byText(page(), "Örnek kapat"));
-
-        pickStep(6); // Bekle → saniye sor
-        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-        all(d.getWindow().getDecorView(), EditText.class).get(0).setText("5");
-        click(d.getButton(DialogInterface.BUTTON_POSITIVE));
+        pickStep("Bekle"); type("5");
         assertNotNull(byText(page(), "5 sn bekle"));
+        pickStep("Titret"); type("2");
+        assertNotNull(byText(page(), "2 sn titret"));
+        pickStep("Ekran zaman aşımı ayarla"); type("30");
+        assertNotNull(byText(page(), "Ekran zaman aşımı 30 sn"));
+        pickStep("Parlaklık ayarla"); type("150"); // 100'e çekilir
+        assertNotNull(byText(page(), "Parlaklık %100"));
+        pickStep("Zil modu"); pickItem("Sessiz");
+        assertNotNull(byText(page(), "Zil modu: Sessiz"));
+        pickStep("Ses seviyesi"); pickItem("Medya"); type("40");
+        assertNotNull(byText(page(), "Medya sesi %40"));
+        pickStep("Medya kontrolü"); pickItem("Sonraki");
+        assertNotNull(byText(page(), "Medya: Sonraki"));
+        pickStep("Bağlantı aç"); type("teams.microsoft.com"); // şema yoksa https eklenir
+        assertNotNull(byText(page(), "Bağlantı aç: https://teams.microsoft.com"));
+        pickStep("Bildirim göster"); type("Mesai bitti");
+        assertNotNull(byText(page(), "Bildirim: Mesai bitti"));
 
         click(byText(page(), "Kaydet"));
-        assertEquals(new JSONArray().put("WIFI_ON").put("WIFI_OFF").put("SCREEN_ON").put("SCREEN_OFF")
-                .put("OPEN:com.ornek").put("CLOSE:com.ornek").put("WAIT:5").toString(),
-                Auto.find(act, 3).optJSONArray("steps").toString());
+        JSONArray expected = new JSONArray();
+        for (String c : new String[]{"WIFI_ON", "WIFI_OFF", "BT_ON", "BT_OFF", "SCREEN_ON", "SCREEN_OFF", "FLASH_ON", "FLASH_OFF",
+                "DND_ON", "DND_OFF", "OPEN:com.ornek", "CLOSE:com.ornek", "WAIT:5", "VIBRATE:2", "TIMEOUT:30", "BRIGHTNESS:100",
+                "RINGER:SILENT", "VOLUME:MEDIA:40", "MEDIA:NEXT", "URL:https://teams.microsoft.com", "NOTIFY:Mesai bitti"}) expected.put(c);
+        assertEquals(expected.toString(), Auto.find(act, 3).optJSONArray("steps").toString());
     }
 
-    @Test public void waitWithEmptySecondsAddsNothing() {
+    @Test public void pickerCoversEveryStepCode() {
+        // Seçicideki her satır bir adım ekler; yeni kod eklenip seçiciye bağlanmazsa bu test yakalar.
+        StepsTest.installLauncherApp("com.ornek", "Örnek");
         click(byDesc(page(), "Yeni kestirme"));
-        pickStep(6);
-        click(ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE));
+        String[] labels = act.getResources().getStringArray(R.array.step_types);
+        assertEquals(Auto.STEP_CODES.length, labels.length);
+        for (int i = 0; i < labels.length; i++) {
+            pickStep(labels[i]);
+            AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+            for (int guard = 0; d != null && d.isShowing() && guard < 3; guard++) { // alt soruları yanıtla
+                if (all(d.getWindow().getDecorView(), EditText.class).isEmpty()) { shadowOf(d).clickOnItem(d.getListView().getCount() - 1); idle(); }
+                else type("7");
+                d = ShadowAlertDialog.getLatestAlertDialog();
+            }
+            List<String> rows = new ArrayList<>();
+            for (View v : all(page(), View.class))
+                if (String.valueOf(v.getContentDescription()).startsWith("Adımı sil: ")) rows.add(v.getContentDescription().toString());
+            assertEquals(labels[i] + " adım eklemedi", i + 1, rows.size());
+            assertFalse(labels[i] + " ham kod gösteriyor: " + rows.get(i), rows.get(i).matches("Adımı sil: [A-Z_]+(:.*)?"));
+        }
+    }
+
+    @Test public void emptyOrInvalidInputsAddNothing() {
+        click(byDesc(page(), "Yeni kestirme"));
+        pickStep("Bekle"); type("");
+        pickStep("Titret"); type("99999999999999999999"); // long'a sığmaz
+        pickStep("Bağlantı aç"); type("   ");
+        pickStep("Bildirim göster"); type("");
         assertNotNull(byText(page(), "Henüz adım yok. Aşağıdan ekle."));
     }
 
     // --- yardımcılar ---
 
-    void pickStep(int index) {
+    void pickStep(String label) {
         click(byText(page(), "+ Adım ekle"));
-        shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(index);
-        idle();
+        pickItem(label);
+    }
+
+    /** Açık soru penceresine yazıp Tamam'a basar. */
+    void type(String text) {
+        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+        all(d.getWindow().getDecorView(), EditText.class).get(0).setText(text);
+        click(d.getButton(DialogInterface.BUTTON_POSITIVE));
     }
 
     void pickItem(String label) {
         AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
         CharSequence[] items = shadowOf(d).getItems();
-        shadowOf(d).clickOnItem(Arrays.asList(items).indexOf(label));
+        int i = Arrays.asList(items).indexOf(label);
+        assertTrue("seçenek yok: " + label, i >= 0);
+        shadowOf(d).clickOnItem(i);
         idle();
     }
 

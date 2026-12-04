@@ -9,6 +9,8 @@
     <string name="perm_overlay">✗ No permission to open apps from the background</string>
     <string name="perm_battery">✗ Battery restriction is on</string>
     <string name="perm_access">✗ App closing (accessibility) is off</string>
+    <string name="perm_dnd">✗ No Do Not Disturb access (ringer mode, Do Not Disturb)</string>
+    <string name="perm_settings">✗ No permission to change system settings (brightness, screen timeout)</string>
     <string name="perm_fix">Run kur.sh on the computer.</string>
     <string name="new_shortcut">New shortcut</string>
     <string name="run_now">Run now</string>
@@ -40,18 +42,48 @@
     <string name="pick_app">App</string>
     <string name="seconds">seconds</string>
     <string name="how_many_seconds">How many seconds?</string>
-    <!-- StepPicker.CODES ile aynı sırada -->
+    <!-- Auto.STEP_CODES ile aynı sırada -->
     <string-array name="step_types">
         <item>Turn Wi-Fi on</item>
         <item>Turn Wi-Fi off</item>
+        <item>Turn Bluetooth on</item>
+        <item>Turn Bluetooth off</item>
         <item>Turn screen on</item>
         <item>Turn screen off</item>
+        <item>Set brightness</item>
+        <item>Set screen timeout</item>
+        <item>Turn flashlight on</item>
+        <item>Turn flashlight off</item>
+        <item>Ringer mode</item>
+        <item>Set volume</item>
+        <item>Turn Do Not Disturb on</item>
+        <item>Turn Do Not Disturb off</item>
+        <item>Media control</item>
         <item>Open app</item>
         <item>Close app</item>
+        <item>Open link</item>
+        <item>Show notification</item>
+        <item>Vibrate</item>
         <item>Wait</item>
     </string-array>
 
     <!-- Adım metinleri -->
+    <string name="ask_percent">Percent (0–100)</string>
+    <string name="percent_hint">0–100</string>
+    <string name="ask_url">Link</string>
+    <string name="ask_notify">Notification text</string>
+    <string-array name="ringer_modes"><item>Normal</item><item>Vibrate</item><item>Silent</item></string-array>
+    <string-array name="volume_streams"><item>Media</item><item>Ringtone</item><item>Alarm</item></string-array>
+    <string-array name="media_actions"><item>Play/Pause</item><item>Next</item><item>Previous</item></string-array>
+    <string name="step_ringer">Ringer: %1$s</string>
+    <string name="step_volume">%1$s volume %2$d%%</string>
+    <string name="step_brightness">Brightness %1$d%%</string>
+    <string name="step_timeout">Screen timeout %1$s s</string>
+    <string name="step_media">Media: %1$s</string>
+    <string name="step_url">Open link: %1$s</string>
+    <string name="step_notify">Notification: %1$s</string>
+    <string name="step_vibrate">Vibrate %1$s s</string>
+    <string name="notif_channel_reminders">Reminders</string>
     <string name="step_open">Open %1$s</string>
     <string name="step_close">Close %1$s</string>
     <string name="step_wait">Wait %1$s s</string>

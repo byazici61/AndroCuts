@@ -7,6 +7,8 @@
     <string name="perm_overlay">✗ Arka plandan uygulama açma izni yok</string>
     <string name="perm_battery">✗ Pil kısıtlaması açık</string>
     <string name="perm_access">✗ Uygulama kapatma (erişilebilirlik) kapalı</string>
+    <string name="perm_dnd">✗ Rahatsız Etmeyin erişimi yok (zil modu, Rahatsız Etmeyin)</string>
+    <string name="perm_settings">✗ Sistem ayarlarını değiştirme izni yok (parlaklık, ekran zaman aşımı)</string>
     <string name="perm_fix">Bilgisayarda kur.sh\'yi çalıştır.</string>
     <string name="new_shortcut">Yeni kestirme</string>
     <string name="run_now">Şimdi çalıştır</string>
@@ -39,13 +41,43 @@
     <string-array name="step_types">
         <item>Wi-Fi aç</item>
         <item>Wi-Fi kapat</item>
+        <item>Bluetooth aç</item>
+        <item>Bluetooth kapat</item>
         <item>Ekranı aç</item>
         <item>Ekranı kapat</item>
+        <item>Parlaklık ayarla</item>
+        <item>Ekran zaman aşımı ayarla</item>
+        <item>Feneri aç</item>
+        <item>Feneri kapat</item>
+        <item>Zil modu</item>
+        <item>Ses seviyesi</item>
+        <item>Rahatsız Etmeyin aç</item>
+        <item>Rahatsız Etmeyin kapat</item>
+        <item>Medya kontrolü</item>
         <item>Uygulama aç</item>
         <item>Uygulama kapat</item>
+        <item>Bağlantı aç</item>
+        <item>Bildirim göster</item>
+        <item>Titret</item>
         <item>Bekle</item>
     </string-array>
 
+    <string name="ask_percent">Yüzde (0–100)</string>
+    <string name="percent_hint">0–100</string>
+    <string name="ask_url">Bağlantı</string>
+    <string name="ask_notify">Bildirim metni</string>
+    <string-array name="ringer_modes"><item>Normal</item><item>Titreşim</item><item>Sessiz</item></string-array>
+    <string-array name="volume_streams"><item>Medya</item><item>Zil</item><item>Alarm</item></string-array>
+    <string-array name="media_actions"><item>Çal/Duraklat</item><item>Sonraki</item><item>Önceki</item></string-array>
+    <string name="step_ringer">Zil modu: %1$s</string>
+    <string name="step_volume">%1$s sesi %%%2$d</string>
+    <string name="step_brightness">Parlaklık %%%1$d</string>
+    <string name="step_timeout">Ekran zaman aşımı %1$s sn</string>
+    <string name="step_media">Medya: %1$s</string>
+    <string name="step_url">Bağlantı aç: %1$s</string>
+    <string name="step_notify">Bildirim: %1$s</string>
+    <string name="step_vibrate">%1$s sn titret</string>
+    <string name="notif_channel_reminders">Hatırlatmalar</string>
     <string name="step_open">%1$s aç</string>
     <string name="step_close">%1$s kapat</string>
     <string name="step_wait">%1$s sn bekle</string>
