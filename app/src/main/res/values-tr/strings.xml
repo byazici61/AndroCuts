@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Android Kestirmeler</string>
+    <string name="app_name">AndroCuts</string>
     <string name="access_desc">Kestirmelerin uygulamaları zorla durdurabilmesi için.</string>
     <string name="notif_running">Kestirme çalışıyor</string>
 

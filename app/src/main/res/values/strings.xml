@@ -1,6 +1,6 @@
 <resources>
     <!-- Varsayılan dil İngilizce; Türkçe karşılıklar values-tr/strings.xml içinde. Yeni metin ikisine de eklenir. -->
-    <string name="app_name">Android Shortcuts</string>
+    <string name="app_name">AndroCuts</string>
     <string name="access_desc">Lets shortcuts force-stop apps.</string>
     <string name="notif_running">Shortcut running</string>
 

@@ -127,7 +127,7 @@ public class Auto {
     static void run(Context c, JSONArray steps) throws InterruptedException {
         for (int i = 0; i < steps.length(); i++) {
             String s = steps.optString(i);
-            try { step(c, s); } catch (Exception e) { Log.e("Otomasyon", "adım başarısız: " + s, e); }
+            try { step(c, s); } catch (Exception e) { Log.e("AndroCuts", "adım başarısız: " + s, e); }
             Thread.sleep(2000); // adımlar arası sistemin yetişmesi için
         }
     }
@@ -157,7 +157,7 @@ public class Auto {
                 if (cs != null) {
                     // Ayarlar ekranına dokunabilmek için ekran açık olmalı (telefonda kilit ekranı yok varsayımıyla).
                     if (!c.getSystemService(PowerManager.class).isInteractive()) { step(c, "SCREEN_ON"); Thread.sleep(2000); }
-                    if (!cs.forceStop(p[1])) Log.w("Otomasyon", "Zorla durdur basılamadı (zaten kapalı olabilir): " + p[1]);
+                    if (!cs.forceStop(p[1])) Log.w("AndroCuts", "Zorla durdur basılamadı (zaten kapalı olabilir): " + p[1]);
                     break;
                 }
                 // Erişilebilirlik kapalıysa yedek yol: Samsung'da çoğu zaman etkisiz.

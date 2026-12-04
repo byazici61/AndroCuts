@@ -1,6 +1,6 @@
-# Android Kestirmeler
+# AndroCuts
 
-Telefonda belirlediğin saatlerde ve günlerde sırayla adımlar çalıştıran kişisel bir otomasyon uygulaması.
+**Andro**id + short**Cuts**: telefonda belirlediğin saatlerde ve günlerde sırayla adımlar çalıştıran kişisel bir otomasyon uygulaması.
 Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerekli izinler ADB ile veriliyor.
 
 Örnek: hafta içi 09:00'da Wi-Fi'yi aç → ekranı aç → Teams'i aç; 18:00'de Teams'i kapat → Wi-Fi'yi kapat → ekranı kapat.

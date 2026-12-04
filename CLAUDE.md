@@ -1,4 +1,6 @@
-# Android Kestirmeler — proje notları
+# AndroCuts — proje notları
+
+Uygulamanın adı AndroCuts (Android + kestirmeler). Paket adı tarihsel olarak `com.batu.otomasyon` kalıyor; aşağıdaki kurala bakın.
 
 - Her yeni özellik, adım türü, ekran, bileşen veya kullanıcı eylemi için aynı commit'te test yaz; hata düzeltmesinde hatayı yakalayan testi ekle. Testler `app/src/test/` altında, Robolectric ile (telefon gerekmez): adımlar `StepsTest`, veri işlemleri `StoreTest`, ekran eylemleri `UiTest`. Commit'ten önce `./gradlew testDebugUnitTest` geçmeli.
 - Arayüzde görünen her metin (buton, başlık, ipucu, toast, bildirim, erişilebilirlik açıklaması) `res/values/strings.xml` (İngilizce) ve `res/values-tr/strings.xml` (Türkçe) içine eklenir; Java'ya sabit metin yazılmaz. `LocaleTest` bunu denetler.

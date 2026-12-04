@@ -69,7 +69,7 @@ public class LocaleTest {
 
         MainActivity act = Robolectric.buildActivity(MainActivity.class).setup().get();
         View page = act.findViewById(android.R.id.content);
-        assertNotNull(UiTest.byText(page, "Android Shortcuts"));
+        assertNotNull(UiTest.byText(page, "AndroCuts"));
         assertNotNull(UiTest.byText(page, "Work start · Weekdays"));
         UiTest.click(UiTest.byDesc(page, "New shortcut"));
         page = act.findViewById(android.R.id.content);
@@ -81,7 +81,7 @@ public class LocaleTest {
 
     @Test @Config(qualifiers = "de") public void unsupportedLanguageFallsBackToEnglish() {
         Application app = RuntimeEnvironment.getApplication();
-        assertEquals("Android Shortcuts", app.getString(R.string.app_name));
+        assertEquals("AndroCuts", app.getString(R.string.app_name));
         assertEquals("Every day", Auto.days(app, 0b1111111));
     }
 

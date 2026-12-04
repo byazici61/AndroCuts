@@ -16,7 +16,7 @@ public class RunService extends Service {
                 JSONObject a = Auto.find(this, id);
                 if (a != null) Auto.run(this, a.getJSONArray("steps"));
             } catch (Exception e) {
-                Log.e("Otomasyon", "çalıştırma hatası", e);
+                Log.e("AndroCuts", "çalıştırma hatası", e);
             } finally {
                 Auto.scheduleAll(this); // bir sonraki gün için yeniden kur
                 stopSelf(startId);
