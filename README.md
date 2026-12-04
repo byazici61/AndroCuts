@@ -1,9 +1,9 @@
 # AndroCuts
 
 **Andro**id + short**Cuts**: telefonda belirlediğin saatlerde ve günlerde sırayla adımlar çalıştıran kişisel bir otomasyon uygulaması.
-Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerekli izinler ADB ile veriliyor.
+Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kuruluyor. İzinleri uygulama, ihtiyaç duyduğu anda kendisi istiyor.
 
-Örnek: hafta içi 09:00'da Wi-Fi'yi aç → ekranı aç → Teams'i aç; 18:00'de Teams'i kapat → Wi-Fi'yi kapat → ekranı kapat.
+Uygulama boş gelir; örnek kullanım: hafta içi 09:00'da Wi-Fi'yi aç → ekranı aç → Teams'i aç; 18:00'de Teams'i kapat → Wi-Fi'yi kapat → ekranı kapat.
 
 ## Özellikler
 
@@ -25,32 +25,33 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
 - Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:
   - **Dil:** Sistem (Türkçe cihazda Türkçe, diğer dillerde İngilizce), Türkçe, English
   - **Tema:** Otomatik (sistemle aynı), Açık, Koyu
+  - **İzinler:** her iznin (erişilebilirlik dahil) verilip verilmediği ✓ / ✗ ile; panel her açılışta yeniden okur, eksik izne dokununca istenir
 
 ## Kurulum
 
 Gerekenler: Android SDK (`adb`), JDK 17, telefonda USB hata ayıklama açık.
 
 ```bash
-./kur.sh
+./guncelle.sh
 ```
 
-Bu betik uygulamayı derler, bağlı telefona kurar ve şu izinleri ADB ile verir:
+Uygulamayı derler, bağlı telefona kurar ve açar. İzinler betikle verilmez: bir adım eklenirken o adımın ihtiyaç duyduğu izin eksikse uygulama nedenini söyleyip ilgili sistem ayarını açar.
 
-| İzin | Ne için |
+| İzin | Hangi adımlar isteyince |
 |---|---|
-| Cihaz yöneticisi | Ekranı kapatma (`lockNow`) |
-| `SYSTEM_ALERT_WINDOW` | Arka plandan uygulama / ekran açma |
-| Pil optimizasyonu istisnası | Alarmların gecikmemesi |
-| Erişilebilirlik servisi | Uygulamaları "Durmaya zorla" ile kapatma |
-| Rahatsız Etmeyin erişimi (`cmd notification allow_dnd`) | Zil modu, ses seviyesi, Rahatsız Etmeyin |
+| Cihaz yöneticisi | Ekranı kapat |
+| Arka plandan uygulama açma (`SYSTEM_ALERT_WINDOW`) | Ekranı aç, uygulama aç, bağlantı aç |
+| Pil optimizasyonu istisnası | İlk kestirme kaydedilince (alarmlar gecikmesin) |
+| Erişilebilirlik servisi | Uygulama kapat, tüm uygulamaları kapat |
+| Rahatsız Etmeyin erişimi | Zil modu, ses seviyesi, Rahatsız Etmeyin |
 | `WRITE_SETTINGS` | Parlaklık, ekran zaman aşımı |
-| Bildirim, Bluetooth, titreşim | Kurulumda `-g` ile otomatik verilir |
+| Bildirimler | Bildirim göster |
 
-Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yeniden çalıştırmak yeterli.
+Kayıtlı bir kestirmenin ihtiyacı olan izin sonradan kapanırsa ana ekranda uyarı çıkar; uyarıya dokununca istenir.
 
 ### Geliştirirken hızlı güncelleme
 
-`kur.sh` yalnızca ilk kurulumda ve yeni bir izin eklenince gerekir. Kod değişikliklerini telefona yansıtmak için:
+Kod değişikliklerini telefona yansıtmak için:
 
 ```bash
 ./guncelle.sh      # derle, kur (izinler ve veriler korunur), uygulamayı aç — birkaç saniye
@@ -75,7 +76,7 @@ Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yenid
 
 - Telefonda PIN/desen kilidi varsa ekran açılır ama uygulamalar kilidin arkasında kalır, uygulama kapatma da çalışmaz.
 - Mobil veri root olmadan açılıp kapatılamıyor; bu yüzden adım olarak yok.
-- Uygulama Ayarlar'dan zorla durdurulursa Android erişilebilirlik servisini de kapatır; `./kur.sh` ile yeniden açılır.
+- Uygulama Ayarlar'dan zorla durdurulursa Android erişilebilirlik servisini de kapatır; ana ekrandaki uyarıya dokunup yeniden açılır.
 - "Durmaya zorla" düğmesi metinle bulunuyor (Samsung Türkçe/İngilizce arayüze göre); farklı bir arayüzde metin değişirse `ClickService` güncellenmeli.
 
 ## Proje yapısı
@@ -91,6 +92,7 @@ app/src/main/java/com/batu/otomasyon/
     screen/           Sayfalar — HomeScreen: kestirme listesi, EditScreen: ekleme/düzenleme formu
     component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, DayPicker, SettingsDrawer, OptionGroup, SwipeToDelete
     dialog/           Pencereler — StepPicker (adım/uygulama seçimi)
+  Perms.java          Özel izinler: durum, hangi adımın hangi izni istediği, isteme
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma
   WakeActivity.java   Ekranı açıp kilit ekranını geçme
@@ -106,7 +108,6 @@ app/src/test/.../
   LocaleTest.java  Her metnin her dilde olması, Türkçe/İngilizce arayüz, koda sabit metin yazılmaması
   SettingsTest.java  Ayarlar paneli, dil/tema seçimi ve uygulanması
   UiTest.java      Ekrandaki tüm eylemler: çalıştır (düzenleme başlığı), anahtar, sil, ekle, düzenle, saat, günler, sıralama, gruplu adım seçici, geri
-kur.sh                           Derle + kur + izinleri ver
 guncelle.sh                      Hızlı güncelleme; -w ile kaydettikçe otomatik
 ```
 

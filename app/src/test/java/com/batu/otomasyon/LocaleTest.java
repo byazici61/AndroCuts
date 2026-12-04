@@ -53,7 +53,6 @@ public class LocaleTest {
         assertEquals("Pzt Paz", Auto.days(app, 1 | 1 << 6));
         assertEquals("Gün seçilmedi (çalışmaz)", Auto.days(app, 0));
         assertEquals("İSİM", com.batu.otomasyon.ui.Ui.label(app, app.getString(R.string.name)).getText().toString()); // i → İ
-        assertEquals("Mesai başı", Auto.load(app).optJSONObject(0).optString("name"));
     }
 
     @Test @Config(qualifiers = "en") public void english() {
@@ -67,6 +66,7 @@ public class LocaleTest {
         assertEquals("Turn Do Not Disturb on", Auto.label(app, "DND_ON"));
         assertEquals("NAME", com.batu.otomasyon.ui.Ui.label(app, app.getString(R.string.name)).getText().toString());
 
+        StoreTest.seed(app, "Work start", "Work end");
         MainActivity act = Robolectric.buildActivity(MainActivity.class).setup().get();
         View page = act.findViewById(android.R.id.content);
         assertNotNull(UiTest.byText(page, "AndroCuts"));

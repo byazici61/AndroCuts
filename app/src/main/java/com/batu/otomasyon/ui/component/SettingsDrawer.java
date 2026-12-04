@@ -1,6 +1,7 @@
 package com.batu.otomasyon.ui.component;
 
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.view.*;
 import android.view.animation.DecelerateInterpolator;
@@ -13,7 +14,8 @@ import static com.batu.otomasyon.ui.Ui.*;
 public class SettingsDrawer extends FrameLayout {
     private static final int DURATION = 250;
     private final View scrim;
-    private final LinearLayout panel;
+    private final LinearLayout panel, perms;
+    private ScrollView sheet;
     private final int width;
     private boolean open;
 
@@ -32,7 +34,6 @@ public class SettingsDrawer extends FrameLayout {
         panel = vbox(act);
         panel.setBackgroundColor(act.getColor(R.color.kart));
         panel.setPadding(dp(act, 20), dp(act, 32), dp(act, 20), dp(act, 20));
-        panel.setElevation(dp(act, 12));
         panel.setClickable(true); // dokunuş perdeye geçip paneli kapatmasın
 
         LinearLayout bar = new LinearLayout(act);
@@ -56,26 +57,61 @@ public class SettingsDrawer extends FrameLayout {
                 Arrays.asList(AppPrefs.THEMES).indexOf(AppPrefs.theme(act)),
                 i -> { AppPrefs.setTheme(act, AppPrefs.THEMES[i]); act.recreate(); }));
 
-        addView(panel, new LayoutParams(width, -1, Gravity.END));
+        panel.addView(label(act, act.getString(R.string.permissions)));
+        perms = vbox(act);
+        panel.addView(perms);
+
+        ScrollView sv = new ScrollView(act); // izinler küçük ekranda sığmayabilir
+        sv.setBackgroundColor(act.getColor(R.color.kart));
+        sv.setElevation(dp(act, 12));
+        sv.addView(panel);
+        addView(sv, new LayoutParams(width, -1, Gravity.END));
+        sheet = sv;
+    }
+
+    /** İzin satırları açılışta yeniden okunur: erişilebilirlik gibi izinler sonradan değişebilir. */
+    private void renderPerms() {
+        Context c = getContext();
+        perms.removeAllViews();
+        String[] names = c.getResources().getStringArray(R.array.perm_names);
+        for (int i = 0; i < names.length; i++) {
+            boolean ok = Perms.granted(c, i);
+            int p = i;
+            LinearLayout row = new LinearLayout(c);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(c, 6), 0, dp(c, 6));
+            ImageView mark = icon(c, ok ? R.drawable.ic_check : R.drawable.ic_close, ok ? R.color.basari : R.color.tehlike, null, null);
+            mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            row.addView(mark, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
+            TextView t = text(c, names[i], 15, R.color.yazi);
+            t.setPadding(dp(c, 12), 0, 0, 0);
+            row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            row.setContentDescription(names[i] + ": " + c.getString(ok ? R.string.granted : R.string.not_granted));
+            if (!ok) row.setOnClickListener(v -> Perms.open((Activity) c, p)); // eksik izne dokununca iste
+            row.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+            t.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            perms.addView(row);
+        }
     }
 
     public boolean isOpen() { return open; }
 
     public void open(boolean animate) {
         open = true;
+        renderPerms();
         setVisibility(VISIBLE);
-        if (!animate) { scrim.setAlpha(1); panel.setTranslationX(0); return; }
+        if (!animate) { scrim.setAlpha(1); sheet.setTranslationX(0); return; }
         scrim.setAlpha(0);
-        panel.setTranslationX(width);
+        sheet.setTranslationX(width);
         scrim.animate().alpha(1).setDuration(DURATION).start();
-        panel.animate().translationX(0).setDuration(DURATION).setInterpolator(new DecelerateInterpolator()).start();
+        sheet.animate().translationX(0).setDuration(DURATION).setInterpolator(new DecelerateInterpolator()).start();
     }
 
     public void close() {
         if (!open) return;
         open = false;
         scrim.animate().alpha(0).setDuration(DURATION).start();
-        panel.animate().translationX(width).setDuration(DURATION).withEndAction(() -> setVisibility(GONE)).start();
+        sheet.animate().translationX(width).setDuration(DURATION).withEndAction(() -> setVisibility(GONE)).start();
     }
 
     /** Başlıktaki dişli simgesi. */

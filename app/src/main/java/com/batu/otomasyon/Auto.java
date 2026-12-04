@@ -28,20 +28,11 @@ public class Auto {
     public static final String[] RINGER_CODES = {"NORMAL", "VIBRATE", "SILENT"};
     public static final String[] VOLUME_STREAMS = {"MEDIA", "RING", "ALARM"};
     public static final String[] MEDIA_CODES = {"PLAY_PAUSE", "NEXT", "PREVIOUS"};
-    static final String TEAMS = "com.microsoft.teams";
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("auto", Context.MODE_PRIVATE); }
 
     public static JSONArray load(Context c) {
-        SharedPreferences p = prefs(c);
-        if (!p.contains("list")) { // ilk açılışta örnek otomasyonlar
-            JSONArray seed = new JSONArray();
-            seed.put(make(1, c.getString(R.string.seed_work_start), 9, 0, 0b0011111, "WIFI_ON", "SCREEN_ON", "OPEN:" + TEAMS));
-            seed.put(make(2, c.getString(R.string.seed_work_end), 18, 0, 0b0011111, "CLOSE:" + TEAMS, "WIFI_OFF", "SCREEN_OFF"));
-            save(c, seed);
-            return seed;
-        }
-        try { return new JSONArray(p.getString("list", "[]")); } catch (JSONException e) { return new JSONArray(); }
+        try { return new JSONArray(prefs(c).getString("list", "[]")); } catch (JSONException e) { return new JSONArray(); }
     }
 
     public static void save(Context c, JSONArray a) { prefs(c).edit().putString("list", a.toString()).commit(); }

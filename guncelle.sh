@@ -2,7 +2,7 @@
 # Hızlı güncelleme: derle, telefona kur (izinler ve veriler korunur), uygulamayı aç.
 #   ./guncelle.sh      bir kez
 #   ./guncelle.sh -w   app/src/main altında dosya değiştikçe otomatik (Ctrl+C ile çık)
-# İlk kurulumda ve yeni izin eklenince ./kur.sh gerekir.
+# İzinleri uygulama, adım eklenirken kendisi ister.
 set -e
 cd "$(dirname "$0")"
 P=com.batu.otomasyon
@@ -14,7 +14,7 @@ bekle_erisilebilirlik() {
     adb shell dumpsys accessibility | grep -qE "Bound services:\{.*($P/.ClickService|label=AndroCuts)" && return 0
     sleep 0.5
   done
-  return 0 # servis hiç etkin değilse de uygulamayı aç; uyarı kur.sh'yi önerir
+  return 0 # servis hiç etkin değilse de uygulamayı aç
 }
 
 guncelle() {

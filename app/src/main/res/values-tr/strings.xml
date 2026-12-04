@@ -9,7 +9,25 @@
     <string name="perm_access">✗ Uygulama kapatma (erişilebilirlik) kapalı</string>
     <string name="perm_dnd">✗ Rahatsız Etmeyin erişimi yok (zil modu, Rahatsız Etmeyin)</string>
     <string name="perm_settings">✗ Sistem ayarlarını değiştirme izni yok (parlaklık, ekran zaman aşımı)</string>
-    <string name="perm_fix">Bilgisayarda kur.sh\'yi çalıştır.</string>
+    <string name="perm_notify">✗ Bildirimler kapalı</string>
+    <string name="perm_needed">İzin gerekli</string>
+    <string name="perm_needed_msg">Bu adımın çalışması için şu izin gerekli: %1$s.</string>
+    <string name="perm_access_hint">Açılan listede AndroCuts\'ı bulup aç. Seçenek kilitliyse önce Ayarlar → Uygulamalar → AndroCuts → ⋮ → Kısıtlanmış ayarlara izin ver.</string>
+    <string name="grant">İzin ver</string>
+    <string name="later">Sonra</string>
+    <string name="permissions">İzinler</string>
+    <string name="granted">verildi</string>
+    <string name="not_granted">verilmedi</string>
+    <string-array name="perm_names">
+        <item>Ekranı kapatma (cihaz yöneticisi)</item>
+        <item>Arka plandan uygulama açma</item>
+        <item>Pil optimizasyonu istisnası</item>
+        <item>Rahatsız Etmeyin erişimi</item>
+        <item>Sistem ayarlarını değiştirme</item>
+        <item>Uygulama kapatma (erişilebilirlik)</item>
+        <item>Bildirimler</item>
+    </string-array>
+    <string name="perm_fix">Dokunarak izin ver.</string>
     <string name="new_shortcut">Yeni kestirme</string>
     <string name="run_now">Şimdi çalıştır</string>
     <string name="running">Çalıştırılıyor: %1$s</string>
@@ -29,6 +47,7 @@
     <string name="steps">Adımlar</string>
     <string name="add_step">Adım ekle</string>
     <string name="no_steps_yet">Henüz adım yok. Aşağıdan ekle.</string>
+    <string name="no_shortcuts_yet">Henüz kestirme yok. + ile ekle.</string>
     <string name="move_up">Yukarı taşı</string>
     <string name="move_down">Aşağı taşı</string>
     <string name="delete_step">Adımı sil: %1$s</string>
@@ -107,8 +126,6 @@
     <string name="days_weekdays">Hafta içi</string>
     <string name="days_none">Gün seçilmedi (çalışmaz)</string>
 
-    <string name="seed_work_start">Mesai başı</string>
-    <string name="seed_work_end">Mesai sonu</string>
     <string name="settings">Ayarlar</string>
     <string name="close">Kapat</string>
     <string name="language">Dil</string>

@@ -9,6 +9,7 @@
     <color name="izAcik">#B9C2EC</color>
     <color name="izKapali">#D9DBE3</color>
     <color name="perde">#66000000</color>
+    <color name="basari">#2E9E5B</color>
     <color name="tehlike">#D9443F</color>     <!-- silme alanı -->
     <color name="tehlikeUzeri">#FFFFFF</color>
 </resources>

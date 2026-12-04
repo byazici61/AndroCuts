@@ -9,6 +9,7 @@
     <color name="izAcik">#8796D4</color>     <!-- anahtar izi: açık -->
     <color name="izKapali">#7A7F8D</color>   <!-- anahtar izi: kapalı -->
     <color name="perde">#99000000</color>    <!-- açılır panelin arkasındaki karartma -->
+    <color name="basari">#6CCB8E</color>
     <color name="tehlike">#E07A75</color>     <!-- silme alanı -->
     <color name="tehlikeUzeri">#2A1212</color>
 </resources>

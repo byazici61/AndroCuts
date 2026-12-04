@@ -48,6 +48,24 @@ public class SettingsTest {
         assertFalse(drawer().isOpen());
     }
 
+    @Test public void permissionsListShowsEachPermissionAndRefreshesOnOpen() {
+        click(byDesc(page(), "Ayarlar"));
+        assertNotNull(byText(drawer(), "İZİNLER"));
+        String[] names = act().getResources().getStringArray(R.array.perm_names);
+        assertEquals(7, names.length);
+        for (int i = 0; i < names.length; i++) assertNotNull(names[i], byDesc(drawer(), names[i] + (Perms.granted(act(), i) ? ": verildi" : ": verilmedi")));
+        click(byDesc(drawer(), "Ekranı kapatma (cihaz yöneticisi): verilmedi")); // eksik izne dokununca istenir
+        assertEquals(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN, shadowOf(act()).getNextStartedActivity().getAction());
+        assertNotNull(byDesc(drawer(), "Uygulama kapatma (erişilebilirlik): verilmedi"));
+
+        ClickService.instance = Robolectric.setupService(ClickService.class); // erişilebilirlik sonradan açıldı
+        drawer().close(); idle();
+        click(byDesc(page(), "Ayarlar"));
+        assertNotNull(byDesc(drawer(), "Uygulama kapatma (erişilebilirlik): verildi"));
+        assertNotNull(byDesc(drawer(), "Ekranı kapatma (cihaz yöneticisi): verilmedi"));
+        ClickService.instance = null;
+    }
+
     @Test public void drawerIsAboveFab() {
         // + butonu yükseltilmiş; panel ondan alçakta kalırsa butonun altında görünür (cihazda yaşandı).
         Fab fab = all(page(), Fab.class).get(0);

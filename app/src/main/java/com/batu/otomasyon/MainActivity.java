@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        Auto.scheduleAll(this); // ilk kurulumda örnekler de zamanlansın
+        Auto.scheduleAll(this);
         stack.peek().onResume();
     }
 

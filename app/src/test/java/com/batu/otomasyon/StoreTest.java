@@ -17,16 +17,22 @@ public class StoreTest {
     Application app;
     AlarmManager am;
 
+    /** Testlerin ortak örnek verisi: uygulama artık hazır kestirmeyle gelmiyor. */
+    static void seed(android.content.Context c, String start, String end) {
+        Auto.save(c, new JSONArray()
+                .put(Auto.make(1, start, 9, 0, 0b0011111, "WIFI_ON", "SCREEN_ON", "OPEN:com.microsoft.teams"))
+                .put(Auto.make(2, end, 18, 0, 0b0011111, "CLOSE:com.microsoft.teams", "WIFI_OFF", "SCREEN_OFF")));
+    }
+
+    @Test public void firstInstallHasNoShortcuts() {
+        Auto.prefs(app).edit().clear().commit();
+        assertEquals(0, Auto.load(app).length());
+    }
+
     @Before public void setUp() {
         app = RuntimeEnvironment.getApplication();
         am = app.getSystemService(AlarmManager.class);
-    }
-
-    @Test public void firstLoadSeedsExamples() {
-        JSONArray a = Auto.load(app);
-        assertEquals(2, a.length());
-        assertEquals("Mesai başı", a.optJSONObject(0).optString("name"));
-        assertEquals(2, Auto.load(app).length()); // ikinci okumada tekrar eklemez
+        seed(app, "Mesai başı", "Mesai sonu");
     }
 
     @Test public void addGivesNextId() {

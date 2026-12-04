@@ -59,6 +59,11 @@ public class HomeScreen extends Screen {
         banner.refresh();
         list.removeAllViews();
         JSONArray a = Auto.load(act);
+        if (a.length() == 0) {
+            TextView empty = text(act, act.getString(R.string.no_shortcuts_yet), 15, R.color.soluk);
+            empty.setPadding(dp(act, 4), dp(act, 16), dp(act, 4), 0);
+            list.addView(empty);
+        }
         for (int i = 0; i < a.length(); i++) {
             org.json.JSONObject o = a.optJSONObject(i);
             ShortcutCard card = new ShortcutCard(act, o, this::onResume, v -> act.open(new EditScreen(act, o)));

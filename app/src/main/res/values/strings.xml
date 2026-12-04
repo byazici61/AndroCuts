@@ -11,7 +11,25 @@
     <string name="perm_access">✗ App closing (accessibility) is off</string>
     <string name="perm_dnd">✗ No Do Not Disturb access (ringer mode, Do Not Disturb)</string>
     <string name="perm_settings">✗ No permission to change system settings (brightness, screen timeout)</string>
-    <string name="perm_fix">Run kur.sh on the computer.</string>
+    <string name="perm_notify">✗ Notifications are off</string>
+    <string name="perm_needed">Permission needed</string>
+    <string name="perm_needed_msg">This step needs the following permission: %1$s.</string>
+    <string name="perm_access_hint">Find AndroCuts in the list that opens and turn it on. If it is greyed out, first go to Settings → Apps → AndroCuts → ⋮ → Allow restricted settings.</string>
+    <string name="grant">Grant</string>
+    <string name="later">Later</string>
+    <string name="permissions">Permissions</string>
+    <string name="granted">granted</string>
+    <string name="not_granted">not granted</string>
+    <string-array name="perm_names">
+        <item>Turn screen off (device admin)</item>
+        <item>Open apps from the background</item>
+        <item>Battery optimization exemption</item>
+        <item>Do Not Disturb access</item>
+        <item>Change system settings</item>
+        <item>Close apps (accessibility)</item>
+        <item>Notifications</item>
+    </string-array>
+    <string name="perm_fix">Tap to grant.</string>
     <string name="new_shortcut">New shortcut</string>
     <string name="run_now">Run now</string>
     <string name="running">Running: %1$s</string>
@@ -32,6 +50,7 @@
     <string name="steps">Steps</string>
     <string name="add_step">Add step</string>
     <string name="no_steps_yet">No steps yet. Add one below.</string>
+    <string name="no_shortcuts_yet">No shortcuts yet. Add one with +.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="delete_step">Delete step: %1$s</string>
@@ -115,8 +134,6 @@
     <string name="days_none">No days selected (won\'t run)</string>
 
     <!-- İlk açılış örnekleri -->
-    <string name="seed_work_start">Work start</string>
-    <string name="seed_work_end">Work end</string>
     <!-- Ayarlar paneli -->
     <string name="settings">Settings</string>
     <string name="close">Close</string>

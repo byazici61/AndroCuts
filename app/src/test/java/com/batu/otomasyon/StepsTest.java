@@ -91,6 +91,18 @@ public class StepsTest {
         assertEquals("Tüm uygulamaları kapat", Auto.label(app, "CLOSE_ALL"));
     }
 
+    @Test public void everyStepWithSpecialNeedsMapsToAPermission() {
+        assertEquals(Perms.ADMIN, Perms.forStep("SCREEN_OFF"));
+        assertEquals(Perms.OVERLAY, Perms.forStep("OPEN:com.ornek"));
+        assertEquals(Perms.DND, Perms.forStep("VOLUME:MEDIA:40"));
+        assertEquals(Perms.WRITE_SETTINGS, Perms.forStep("BRIGHTNESS:50"));
+        assertEquals(Perms.ACCESSIBILITY, Perms.forStep("CLOSE_ALL"));
+        assertEquals(Perms.NOTIFICATIONS, Perms.forStep("NOTIFY:x"));
+        assertEquals(-1, Perms.forStep("WIFI_ON"));
+        assertEquals(Perms.COUNT, app.getResources().getStringArray(R.array.perm_names).length);
+        for (int p = 0; p < Perms.COUNT; p++) assertNotNull(Perms.request(app, p).getAction());
+    }
+
     @Test public void waitSleeps() throws Exception {
         long t = System.currentTimeMillis();
         Auto.step(app, "WAIT:1");

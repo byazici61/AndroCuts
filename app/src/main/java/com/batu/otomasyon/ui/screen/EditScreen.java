@@ -112,7 +112,7 @@ public class EditScreen extends Screen {
         stepBox.setOnDragListener(this::onStepDrag);
         root.addView(stepBox);
         renderSteps();
-        TextView addStep = button(act, act.getString(R.string.add_step), false, v -> StepPicker.pick(act, s -> { steps.add(s); renderSteps(); }));
+        TextView addStep = button(act, act.getString(R.string.add_step), false, v -> StepPicker.pick(act, s -> { steps.add(s); renderSteps(); Perms.ask(act, Perms.forStep(s)); }));
         withIcon(addStep, R.drawable.ic_add);
         LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
         addLp.topMargin = dp(act, 10);
@@ -229,5 +229,6 @@ public class EditScreen extends Screen {
         if (src == null) Auto.add(act, o);
         else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled")));
         act.onBackPressed(); // listeye dön; HomeScreen.onResume tazeler
+        Perms.ask(act, Perms.BATTERY); // zamanlanmış kestirme pil kısıtlamasında gecikebilir
     }
 }

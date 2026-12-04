@@ -30,12 +30,21 @@ public class UiTest {
 
     @Before public void setUp() {
         ClickService.instance = null;
+        StoreTest.seed(RuntimeEnvironment.getApplication(), "Mesai başı", "Mesai sonu");
         ctl = Robolectric.buildActivity(MainActivity.class).setup();
         act = ctl.get();
     }
     @After public void tearDown() { ClickService.instance = null; }
 
     // --- Ana sayfa ---
+
+    @Test public void emptyHomeShowsHint() {
+        assertNull(byText(page(), "Henüz kestirme yok. + ile ekle."));
+        Auto.save(act, new JSONArray());
+        ctl.pause().resume();
+        assertNotNull(byText(page(), "Henüz kestirme yok. + ile ekle."));
+        assertEquals(0, all(page(), ShortcutCard.class).size());
+    }
 
     @Test public void homeListsShortcuts() {
         assertEquals(2, all(page(), ShortcutCard.class).size());
@@ -124,6 +133,35 @@ public class UiTest {
         ClickService.instance = Robolectric.setupService(ClickService.class);
         ctl.pause().resume();
         assertEquals(View.GONE, banner.getVisibility());
+    }
+
+    @Test public void bannerOnlyListsPermissionsSavedShortcutsNeed() {
+        Auto.save(act, new JSONArray());
+        ctl.pause().resume();
+        assertNull("kestirme yokken izin uyarısı çıkmamalı", byText(page(), null, "izni yok"));
+        Auto.save(act, new JSONArray().put(Auto.make(1, "A", 9, 0, 1, "BRIGHTNESS:50")));
+        ctl.pause().resume();
+        TextView banner = byText(page(), null, "Pil kısıtlaması açık");
+        assertNull(byText(page(), null, "Ekran kapatma izni yok")); // bu kestirme ekranı kapatmıyor
+        click(banner); // dokununca ilk eksik izin istenir
+        assertEquals(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, shadowOf(act).getNextStartedActivity().getAction());
+    }
+
+    @Test public void addingStepAsksForItsMissingPermission() {
+        click(byDesc(page(), "Yeni kestirme"));
+        pickStep("Wi-Fi aç");
+        assertFalse("izin gerektirmeyen adım sormaz", ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        pickStep("Ekranı kapat");
+        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("İzin gerekli", shadowOf(d).getTitle().toString());
+        assertTrue(shadowOf(d).getMessage().toString().contains("Ekranı kapatma (cihaz yöneticisi)"));
+        assertNotNull("adım yine de eklenir", byText(page(), "Ekranı kapat"));
+        click(d.getButton(DialogInterface.BUTTON_POSITIVE));
+        assertEquals(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN, shadowOf(act).getNextStartedActivity().getAction());
+
+        shadowOf(act.getSystemService(DevicePolicyManager.class)).setActiveAdmin(new ComponentName(act, AdminReceiver.class));
+        pickStep("Ekranı kapat");
+        assertFalse("izin verilmişse sormaz", ShadowAlertDialog.getLatestAlertDialog().isShowing());
     }
 
     // --- Ekleme / düzenleme sayfası ---
@@ -265,7 +303,8 @@ public class UiTest {
             pickStep(labels[i]);
             AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
             for (int guard = 0; d != null && d.isShowing() && guard < 3; guard++) { // alt soruları yanıtla
-                if (all(d.getWindow().getDecorView(), EditText.class).isEmpty()) { shadowOf(d).clickOnItem(d.getListView().getCount() - 1); idle(); }
+                if (d.getListView() == null && all(d.getWindow().getDecorView(), EditText.class).isEmpty()) d.dismiss(); // izin sorusu
+                else if (all(d.getWindow().getDecorView(), EditText.class).isEmpty()) { shadowOf(d).clickOnItem(d.getListView().getCount() - 1); idle(); }
                 else type("7");
                 d = ShadowAlertDialog.getLatestAlertDialog();
             }
