@@ -48,7 +48,7 @@ public class ShortcutCard extends LinearLayout {
         sw.setChecked(o.optBoolean("enabled"));
         int[][] states = {{android.R.attr.state_checked}, {}};
         sw.setThumbTintList(new ColorStateList(states, new int[]{c.getColor(R.color.vurgu), c.getColor(R.color.soluk)}));
-        sw.setTrackTintList(new ColorStateList(states, new int[]{c.getColor(R.color.vurguKoyu), c.getColor(R.color.bg)}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{c.getColor(R.color.izAcik), c.getColor(R.color.izKapali)}));
         sw.setOnCheckedChangeListener((v, on) -> { Auto.update(c, id, x -> x.put("enabled", on)); onChanged.run(); });
         addView(sw);
 

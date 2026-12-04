@@ -1,8 +1,12 @@
 <resources>
-    <color name="bg">#1C1D22</color>
-    <color name="kart">#26282F</color>
-    <color name="yazi">#E4E4EA</color>
-    <color name="soluk">#9A9CA8</color>
-    <color name="vurgu">#A5B4E8</color>
-    <color name="vurguKoyu">#1C2340</color>
+    <!-- Açık tema. Koyu karşılıkları values-night/colors.xml'de. -->
+    <color name="bg">#F3F4F8</color>
+    <color name="kart">#FFFFFF</color>
+    <color name="yazi">#1B1C21</color>
+    <color name="soluk">#5F6270</color>
+    <color name="vurgu">#3D4FA8</color>
+    <color name="vurguUzeri">#FFFFFF</color>
+    <color name="izAcik">#B9C2EC</color>
+    <color name="izKapali">#D9DBE3</color>
+    <color name="perde">#66000000</color>
 </resources>

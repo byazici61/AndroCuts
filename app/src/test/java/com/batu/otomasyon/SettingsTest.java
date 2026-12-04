@@ -1,0 +1,110 @@
+package com.batu.otomasyon;
+
+import static com.batu.otomasyon.UiTest.*;
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.view.View;
+import android.view.ViewGroup;
+import com.batu.otomasyon.ui.component.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+
+/** Ayarlar paneli: açma/kapama, dil ve tema seçimi, tercihlerin uygulanması. */
+@RunWith(RobolectricTestRunner.class)
+@Config(qualifiers = "tr")
+public class SettingsTest {
+    ActivityController<MainActivity> ctl;
+
+    @Before public void setUp() { ctl = Robolectric.buildActivity(MainActivity.class).setup(); }
+
+    MainActivity act() { return ctl.get(); }
+    View page() { return ((ViewGroup) act().findViewById(android.R.id.content)).getChildAt(0); }
+    SettingsDrawer drawer() { return all(page(), SettingsDrawer.class).get(0); }
+
+    @Test public void gearOpensAndCloseButtonScrimAndBackClose() {
+        assertEquals(View.GONE, drawer().getVisibility());
+        click(byDesc(page(), "Ayarlar"));
+        assertTrue(drawer().isOpen());
+        assertEquals(View.VISIBLE, drawer().getVisibility());
+
+        act().onBackPressed(); // geri tuşu önce paneli kapatır, uygulamadan çıkmaz
+        assertFalse(drawer().isOpen());
+        assertFalse(act().isFinishing());
+
+        click(byDesc(page(), "Ayarlar"));
+        click(byText(drawer(), "✕"));
+        assertFalse(drawer().isOpen());
+
+        click(byDesc(page(), "Ayarlar"));
+        click(drawer().getChildAt(0)); // karartılmış perdeye dokunmak
+        assertFalse(drawer().isOpen());
+    }
+
+    @Test public void drawerIsAboveFab() {
+        // + butonu yükseltilmiş; panel ondan alçakta kalırsa butonun altında görünür (cihazda yaşandı).
+        Fab fab = all(page(), Fab.class).get(0);
+        assertTrue(drawer().getElevation() > fab.getElevation());
+    }
+
+    @Test public void currentChoicesAreSelected() {
+        click(byDesc(page(), "Ayarlar"));
+        assertTrue(((View) byText(drawer(), "Sistem").getParent()).isSelected());
+        assertTrue(((View) byText(drawer(), "Otomatik").getParent()).isSelected());
+        assertFalse(((View) byText(drawer(), "Koyu").getParent()).isSelected());
+    }
+
+    @Test public void choosingLanguageSavesRecreatesAndKeepsDrawerOpen() {
+        click(byDesc(page(), "Ayarlar"));
+        click(byText(drawer(), "English").getParent());
+        assertEquals("en", AppPrefs.lang(act()));
+        idle();
+        assertNotNull("yeni dil uygulanmadı", byText(page(), "Settings"));
+        assertTrue("panel açık kalmalı", drawer().isOpen());
+        assertTrue(((View) byText(drawer(), "English").getParent()).isSelected());
+    }
+
+    @Test public void choosingThemeSavesAndAppliesNightMode() {
+        click(byDesc(page(), "Ayarlar"));
+        click(byText(drawer(), "Koyu").getParent());
+        assertEquals("dark", AppPrefs.theme(act()));
+        idle();
+        int night = act().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        assertEquals(Configuration.UI_MODE_NIGHT_YES, night);
+        assertTrue(drawer().isOpen());
+    }
+
+    @Test public void wrapAppliesLanguageAndTheme() {
+        Application app = RuntimeEnvironment.getApplication();
+        AppPrefs.setLang(app, "en");
+        AppPrefs.setTheme(app, "light");
+        Context c = AppPrefs.wrap(app);
+        assertEquals("Settings", c.getString(R.string.settings));
+        assertEquals(Configuration.UI_MODE_NIGHT_NO, c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK);
+        assertEquals(app.getColor(R.color.kart), c.getColor(R.color.kart)); // açık palet
+
+        AppPrefs.setTheme(app, "dark");
+        assertEquals(Configuration.UI_MODE_NIGHT_YES, AppPrefs.wrap(app).getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK);
+        assertNotEquals(app.getColor(R.color.kart), AppPrefs.wrap(app).getColor(R.color.kart)); // koyu palet
+
+        AppPrefs.setLang(app, "");
+        AppPrefs.setTheme(app, "auto"); // sistem neyse o
+        Context sys = AppPrefs.wrap(app);
+        assertEquals("Ayarlar", sys.getString(R.string.settings));
+        assertEquals(app.getResources().getConfiguration().uiMode, sys.getResources().getConfiguration().uiMode);
+    }
+
+    @Test public void runNotificationUsesChosenLanguage() {
+        AppPrefs.setLang(RuntimeEnvironment.getApplication(), "en");
+        RunService s = Robolectric.buildService(RunService.class).create().get();
+        s.onStartCommand(new android.content.Intent(), 0, 1);
+        android.app.Notification n = shadowOf(s).getLastForegroundNotification();
+        assertEquals("Shortcut running", n.extras.getString(android.app.Notification.EXTRA_TITLE));
+    }
+}

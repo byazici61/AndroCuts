@@ -23,7 +23,7 @@ public class DayPicker extends LinearLayout {
             chip.setGravity(Gravity.CENTER);
             Runnable paint = () -> {
                 boolean on = (days & bit) != 0;
-                chip.setTextColor(c.getColor(on ? R.color.vurguKoyu : R.color.soluk));
+                chip.setTextColor(c.getColor(on ? R.color.vurguUzeri : R.color.soluk));
                 chip.setBackground(shape(c, GradientDrawable.OVAL, on ? R.color.vurgu : R.color.bg, 0));
                 chip.setSelected(on); // erişilebilirlik: seçili durumu okunsun
             };

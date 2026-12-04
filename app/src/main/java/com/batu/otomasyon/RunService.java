@@ -1,10 +1,12 @@
 package com.batu.otomasyon;
 import android.app.*;
+import android.content.Context;
 import android.content.Intent;
 import android.os.IBinder;
 import android.util.Log;
 import org.json.JSONObject;
 public class RunService extends Service {
+    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(AppPrefs.wrap(base)); } // bildirim dili
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("run", getString(R.string.notif_running), NotificationManager.IMPORTANCE_LOW));

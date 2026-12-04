@@ -9,20 +9,26 @@ import com.batu.otomasyon.ui.component.*;
 import org.json.JSONArray;
 import static com.batu.otomasyon.ui.Ui.*;
 
-/** Ana sayfa: izin uyarısı + kestirme listesi + yeni ekleme butonu. */
+/** Ana sayfa: başlık + ayarlar paneli, izin uyarısı, kestirme listesi, yeni ekleme butonu. */
 public class HomeScreen extends Screen {
     private LinearLayout list;
     private PermissionBanner banner;
+    private SettingsDrawer settings;
 
     public HomeScreen(MainActivity act) { super(act); }
 
     @Override public View build() {
         LinearLayout root = vbox(act);
         root.setPadding(dp(act, 16), dp(act, 8), dp(act, 16), dp(act, 96)); // altta yuvarlak butona yer
+        settings = new SettingsDrawer(act);
+        LinearLayout header = new LinearLayout(act);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(act, 4), dp(act, 20), 0, dp(act, 12));
         TextView title = text(act, act.getString(R.string.app_name), 26, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
-        title.setPadding(dp(act, 4), dp(act, 20), 0, dp(act, 12));
-        root.addView(title);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        header.addView(SettingsDrawer.gearButton(act, v -> settings.open(true)), new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
+        root.addView(header);
         banner = new PermissionBanner(act);
         root.addView(banner);
         list = vbox(act);
@@ -33,8 +39,19 @@ public class HomeScreen extends Screen {
         FrameLayout frame = new FrameLayout(act);
         frame.addView(sv);
         frame.addView(new Fab(act, "+", act.getString(R.string.new_shortcut), v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
+        frame.addView(settings, new FrameLayout.LayoutParams(-1, -1)); // en üstte: açılınca her şeyin üstünü örter
         return frame;
     }
+
+    @Override public boolean onBack() {
+        if (!settings.isOpen()) return false;
+        settings.close();
+        return true;
+    }
+
+    // Dil/tema seçilince Activity yeniden kurulur; panel açık kalsın ki sonuç hemen görülsün.
+    @Override public void onSave(android.os.Bundle out) { out.putBoolean("settingsOpen", settings.isOpen()); }
+    @Override public void onRestore(android.os.Bundle in) { if (in.getBoolean("settingsOpen")) settings.open(false); }
 
     @Override public void onResume() {
         banner.refresh();

@@ -14,7 +14,7 @@ public class Fab extends TextView {
         setText(symbol);
         setTextSize(30);
         setGravity(Gravity.CENTER);
-        setTextColor(c.getColor(R.color.vurguKoyu));
+        setTextColor(c.getColor(R.color.vurguUzeri));
         setBackground(shape(c, GradientDrawable.OVAL, R.color.vurgu, 0));
         setElevation(dp(c, 6));
         setContentDescription(description);

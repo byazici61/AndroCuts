@@ -51,7 +51,7 @@ public final class Ui {
 
     /** Hap şeklinde buton; primary: dolu vurgu rengi, değilse kart zeminli. */
     public static TextView button(Context c, String s, boolean primary, android.view.View.OnClickListener onClick) {
-        TextView t = text(c, s, 16, primary ? com.batu.otomasyon.R.color.vurguKoyu : com.batu.otomasyon.R.color.vurgu);
+        TextView t = text(c, s, 16, primary ? com.batu.otomasyon.R.color.vurguUzeri : com.batu.otomasyon.R.color.vurgu);
         t.setGravity(android.view.Gravity.CENTER);
         t.setTypeface(null, android.graphics.Typeface.BOLD);
         t.setBackground(shape(c, GradientDrawable.RECTANGLE, primary ? com.batu.otomasyon.R.color.vurgu : com.batu.otomasyon.R.color.kart, 28));

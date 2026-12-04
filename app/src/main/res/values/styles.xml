@@ -1,16 +1,19 @@
 <resources>
-    <style name="Koyu" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+    <!-- Açık tema; koyu karşılığı values-night/styles.xml. Hangisinin kullanılacağını AppPrefs.wrap seçer. -->
+    <style name="Tema" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorPrimary">@color/bg</item>
         <item name="android:colorAccent">@color/vurgu</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:textColorPrimary">@color/yazi</item>
         <item name="android:textColorSecondary">@color/soluk</item>
-        <item name="android:alertDialogTheme">@style/KoyuDialog</item>
+        <item name="android:alertDialogTheme">@style/TemaDialog</item>
     </style>
-    <style name="KoyuDialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+    <style name="TemaDialog" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
         <item name="android:colorBackground">@color/kart</item>
         <item name="android:colorAccent">@color/vurgu</item>
         <item name="android:textColorPrimary">@color/yazi</item>

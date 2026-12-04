@@ -21,8 +21,9 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
 - ▶ ile kestirme hemen çalıştırılabilir; anahtarla açılıp kapatılır.
 - Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır), uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
-- Koyu, yumuşak renkli arayüz.
-- Arayüz cihaz diline göre: Türkçe cihazda Türkçe, diğer tüm dillerde İngilizce.
+- Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:
+  - **Dil:** Sistem (Türkçe cihazda Türkçe, diğer dillerde İngilizce), Türkçe, English
+  - **Tema:** Otomatik (sistemle aynı), Açık, Koyu
 
 ## Kurulum
 
@@ -80,13 +81,14 @@ Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yenid
 
 ```
 app/src/main/java/com/batu/otomasyon/
-  MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu)
+  MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu), dil/tema uygulanması
+  AppPrefs.java       Dil ve tema tercihleri; wrap() ile Activity/Service'e uygulanır
   Auto.java           Saklama (load/save/add/update), zamanlama (next), adımlar, metin biçimleri
   ui/
     Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, label, card, button, toast)
-    Screen.java       Sayfa taban sınıfı: build() + onResume()
+    Screen.java       Sayfa taban sınıfı: build(), onResume(), onBack(), onSave()/onRestore()
     screen/           Sayfalar — HomeScreen: kestirme listesi, EditScreen: ekleme/düzenleme formu
-    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, DayPicker
+    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, DayPicker, SettingsDrawer, OptionGroup
     dialog/           Pencereler — StepPicker (adım/uygulama seçimi)
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma
@@ -95,11 +97,13 @@ app/src/main/java/com/batu/otomasyon/
   AdminReceiver.java  Cihaz yöneticisi (ekranı kapatma)
 app/src/main/res/values/strings.xml      Arayüz metinleri (varsayılan: İngilizce)
 app/src/main/res/values-tr/strings.xml   Türkçe karşılıkları
+app/src/main/res/values/colors.xml       Açık tema renkleri (koyu: values-night/)
 app/src/test/.../
   NextTest.java    Zamanlama ve gün metni
   StepsTest.java   Her adım türü (Wi-Fi, ekran, uygulama aç/kapat, bekle) ve adım metinleri
   StoreTest.java   Ekleme, düzenleme, açma/kapama, silme, alarm kurma, açılışta yeniden kurma
   LocaleTest.java  Her metnin her dilde olması, Türkçe/İngilizce arayüz, koda sabit metin yazılmaması
+  SettingsTest.java  Ayarlar paneli, dil/tema seçimi ve uygulanması
   UiTest.java      Ekrandaki tüm eylemler: çalıştır, anahtar, sil, ekle, düzenle, saat, günler, sıralama, adım seçici, geri
 kur.sh                           Derle + kur + izinleri ver
 guncelle.sh                      Hızlı güncelleme; -w ile kaydettikçe otomatik
