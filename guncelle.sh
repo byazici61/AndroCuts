@@ -11,7 +11,7 @@ P=com.batu.otomasyon
 # uygulama ondan önce açılırsa izin uyarısı yanlışlıkla görünür.
 bekle_erisilebilirlik() {
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    adb shell dumpsys accessibility | grep -q "Bound services:{Service.*$P/.ClickService" && return 0
+    adb shell dumpsys accessibility | grep -qE "Bound services:\{.*($P/.ClickService|label=AndroCuts)" && return 0
     sleep 0.5
   done
   return 0 # servis hiç etkin değilse de uygulamayı aç; uyarı kur.sh'yi önerir

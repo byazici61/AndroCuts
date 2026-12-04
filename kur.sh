@@ -15,4 +15,9 @@ CUR=$(adb shell settings get secure enabled_accessibility_services)
 case "$CUR" in *$P*) ;; null|"") adb shell settings put secure enabled_accessibility_services $P/$P.ClickService ;;
   *) adb shell settings put secure enabled_accessibility_services "$CUR:$P/$P.ClickService" ;; esac
 adb shell settings put secure accessibility_enabled 1
+# servis bağlanmadan açılırsa uygulama yanlışlıkla "erişilebilirlik kapalı" uyarısı gösterir
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  adb shell dumpsys accessibility | grep -qE "Bound services:\{.*($P/.ClickService|label=AndroCuts)" && break
+  sleep 0.5
+done
 adb shell am start -n $P/.MainActivity
