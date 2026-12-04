@@ -1,0 +1,75 @@
+# Android Kestirmeler
+
+Telefonda belirlediğin saatlerde ve günlerde sırayla adımlar çalıştıran kişisel bir otomasyon uygulaması.
+Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerekli izinler ADB ile veriliyor.
+
+Örnek: hafta içi 09:00'da Wi-Fi'yi aç → ekranı aç → Teams'i aç; 18:00'de Teams'i kapat → Wi-Fi'yi kapat → ekranı kapat.
+
+## Özellikler
+
+- Her kestirmenin bir adı, saati, çalışacağı günler ve sıralı adımları var.
+- Adım türleri:
+  - Wi-Fi aç / kapat
+  - Ekranı aç / kapat
+  - Herhangi bir uygulamayı aç / kapat (zorla durdur)
+  - N saniye bekle
+- ▶ ile kestirme hemen çalıştırılabilir; anahtarla açılıp kapatılır.
+- Karta dokununca düzenlenir, uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
+- Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
+- Koyu, yumuşak renkli arayüz.
+
+## Kurulum
+
+Gerekenler: Android SDK (`adb`), JDK 17, telefonda USB hata ayıklama açık.
+
+```bash
+./kur.sh
+```
+
+Bu betik uygulamayı derler, bağlı telefona kurar ve şu izinleri ADB ile verir:
+
+| İzin | Ne için |
+|---|---|
+| Cihaz yöneticisi | Ekranı kapatma (`lockNow`) |
+| `SYSTEM_ALERT_WINDOW` | Arka plandan uygulama / ekran açma |
+| Pil optimizasyonu istisnası | Alarmların gecikmemesi |
+| Erişilebilirlik servisi | Uygulamaları "Durmaya zorla" ile kapatma |
+
+Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yeniden çalıştırmak yeterli.
+
+## Nasıl çalışıyor
+
+- **Zamanlama:** `AlarmManager.setAlarmClock` her kestirmenin bir sonraki çalışma zamanına kurulur; tetiklenince `RunService` (ön plan servisi) adımları sırayla çalıştırır ve bir sonraki alarmı kurar.
+- **Wi-Fi:** `WifiManager.setWifiEnabled`. Android 10+ hedefleyen uygulamalara bu kapalı olduğu için uygulama bilerek `targetSdk 28` ile derleniyor.
+- **Ekranı açma:** Wake lock + `WakeActivity` (ekranı açar, kilit ekranını geçmeye çalışır).
+- **Ekranı kapatma:** Cihaz yöneticisi ile `lockNow()`.
+- **Uygulama kapatma:** `ClickService` (erişilebilirlik servisi) Ayarlar → Uygulama bilgisi ekranını açıp "Durmaya zorla" → "Tamam"a basar. Kapatma sırasında ekran birkaç saniye açılır.
+- **Saklama:** Kestirmeler `SharedPreferences` içinde JSON olarak tutulur.
+
+## Bilinen sınırlar
+
+- Telefonda PIN/desen kilidi varsa ekran açılır ama uygulamalar kilidin arkasında kalır, uygulama kapatma da çalışmaz.
+- Mobil veri root olmadan açılıp kapatılamıyor; bu yüzden adım olarak yok.
+- Uygulama Ayarlar'dan zorla durdurulursa Android erişilebilirlik servisini de kapatır; `./kur.sh` ile yeniden açılır.
+- "Durmaya zorla" düğmesi metinle bulunuyor (Samsung Türkçe/İngilizce arayüze göre); farklı bir arayüzde metin değişirse `ClickService` güncellenmeli.
+
+## Proje yapısı
+
+```
+app/src/main/java/com/batu/otomasyon/
+  MainActivity.java   Arayüz: liste, düzenleme penceresi, adım/uygulama seçimi
+  Auto.java           Saklama, zamanlama (next), adımların çalıştırılması
+  RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
+  ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma
+  WakeActivity.java   Ekranı açıp kilit ekranını geçme
+  BootReceiver.java   Açılışta alarmları yeniden kurma
+  AdminReceiver.java  Cihaz yöneticisi (ekranı kapatma)
+app/src/test/.../NextTest.java   Zamanlama hesabı testleri
+kur.sh                           Derle + kur + izinleri ver
+```
+
+Testler:
+
+```bash
+./gradlew testDebugUnitTest
+```

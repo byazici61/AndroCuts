@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 P=com.batu.otomasyon
-"$(ls -d ~/.gradle/wrapper/dists/gradle-9.3.1-bin/*/gradle-9.3.1)/bin/gradle" -q assembleDebug
+./gradlew -q assembleDebug
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell dpm set-active-admin --user 0 $P/.AdminReceiver || true   # ekranı kapatma
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow                  # arka plandan uygulama açma
