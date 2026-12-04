@@ -46,6 +46,15 @@ Bu betik uygulamayı derler, bağlı telefona kurar ve şu izinleri ADB ile veri
 
 Bir izin eksikse uygulamanın ana ekranında uyarı çıkar; `./kur.sh`'yi yeniden çalıştırmak yeterli.
 
+### Geliştirirken hızlı güncelleme
+
+`kur.sh` yalnızca ilk kurulumda ve yeni bir izin eklenince gerekir. Kod değişikliklerini telefona yansıtmak için:
+
+```bash
+./guncelle.sh      # derle, kur (izinler ve veriler korunur), uygulamayı aç — birkaç saniye
+./guncelle.sh -w   # dosya kaydettikçe otomatik yükle (Ctrl+C ile çık)
+```
+
 ## Nasıl çalışıyor
 
 - **Zamanlama:** `AlarmManager.setAlarmClock` her kestirmenin bir sonraki çalışma zamanına kurulur; tetiklenince `RunService` (ön plan servisi) adımları sırayla çalıştırır ve bir sonraki alarmı kurar.
@@ -93,6 +102,7 @@ app/src/test/.../
   LocaleTest.java  Her metnin her dilde olması, Türkçe/İngilizce arayüz, koda sabit metin yazılmaması
   UiTest.java      Ekrandaki tüm eylemler: çalıştır, anahtar, sil, ekle, düzenle, saat, günler, sıralama, adım seçici, geri
 kur.sh                           Derle + kur + izinleri ver
+guncelle.sh                      Hızlı güncelleme; -w ile kaydettikçe otomatik
 ```
 
 **Yeni sayfa:** `ui/screen/` altında `Screen`'den türet, `act.open(new XScreen(act))` ile aç; geri tuşu kapatır.
