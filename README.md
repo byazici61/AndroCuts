@@ -17,6 +17,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
 - Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır), uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
 - Koyu, yumuşak renkli arayüz.
+- Arayüz cihaz diline göre: Türkçe cihazda Türkçe, diğer tüm dillerde İngilizce.
 
 ## Kurulum
 
@@ -70,10 +71,13 @@ app/src/main/java/com/batu/otomasyon/
   WakeActivity.java   Ekranı açıp kilit ekranını geçme
   BootReceiver.java   Açılışta alarmları yeniden kurma
   AdminReceiver.java  Cihaz yöneticisi (ekranı kapatma)
+app/src/main/res/values/strings.xml      Arayüz metinleri (varsayılan: İngilizce)
+app/src/main/res/values-tr/strings.xml   Türkçe karşılıkları
 app/src/test/.../
   NextTest.java    Zamanlama ve gün metni
   StepsTest.java   Her adım türü (Wi-Fi, ekran, uygulama aç/kapat, bekle) ve adım metinleri
   StoreTest.java   Ekleme, düzenleme, açma/kapama, silme, alarm kurma, açılışta yeniden kurma
+  LocaleTest.java  Her metnin her dilde olması, Türkçe/İngilizce arayüz, koda sabit metin yazılmaması
   UiTest.java      Ekrandaki tüm eylemler: çalıştır, anahtar, sil, ekle, düzenle, saat, günler, sıralama, adım seçici, geri
 kur.sh                           Derle + kur + izinleri ver
 ```

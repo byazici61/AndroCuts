@@ -19,7 +19,7 @@ public class HomeScreen extends Screen {
     @Override public View build() {
         LinearLayout root = vbox(act);
         root.setPadding(dp(act, 16), dp(act, 8), dp(act, 16), dp(act, 96)); // altta yuvarlak butona yer
-        TextView title = text(act, "Android Kestirmeler", 26, R.color.yazi);
+        TextView title = text(act, act.getString(R.string.app_name), 26, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
         title.setPadding(dp(act, 4), dp(act, 20), 0, dp(act, 12));
         root.addView(title);
@@ -32,7 +32,7 @@ public class HomeScreen extends Screen {
 
         FrameLayout frame = new FrameLayout(act);
         frame.addView(sv);
-        frame.addView(new Fab(act, "+", "Yeni kestirme", v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
+        frame.addView(new Fab(act, "+", act.getString(R.string.new_shortcut), v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
         return frame;
     }
 

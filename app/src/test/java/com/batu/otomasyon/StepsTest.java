@@ -17,6 +17,7 @@ import org.robolectric.*;
 
 /** Her adım türünün (Auto.step) gerçekten ilgili Android çağrısını yaptığını doğrular. */
 @RunWith(RobolectricTestRunner.class)
+@org.robolectric.annotation.Config(qualifiers = "tr") // metin beklentileri Türkçe; diğer diller LocaleTest'te
 public class StepsTest {
     Application app;
 

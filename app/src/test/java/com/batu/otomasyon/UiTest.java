@@ -21,6 +21,7 @@ import org.robolectric.shadows.*;
 
 /** Kullanıcının ekranda yapabildiği her eylem: listele, çalıştır, aç/kapa, sil, ekle, düzenle, sırala, geri. */
 @RunWith(RobolectricTestRunner.class)
+@org.robolectric.annotation.Config(qualifiers = "tr") // metin beklentileri Türkçe; diğer diller LocaleTest'te
 public class UiTest {
     ActivityController<MainActivity> ctl;
     MainActivity act;

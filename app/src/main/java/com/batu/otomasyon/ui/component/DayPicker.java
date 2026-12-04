@@ -16,9 +16,10 @@ public class DayPicker extends LinearLayout {
     public DayPicker(Context c, int initial, Changed cb) {
         super(c);
         days = initial;
+        String[] names = c.getResources().getStringArray(R.array.day_short);
         for (int i = 0; i < 7; i++) {
             int bit = 1 << i;
-            TextView chip = text(c, Auto.DAYS[i], 13, R.color.yazi);
+            TextView chip = text(c, names[i], 13, R.color.yazi);
             chip.setGravity(Gravity.CENTER);
             Runnable paint = () -> {
                 boolean on = (days & bit) != 0;

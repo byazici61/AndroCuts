@@ -46,21 +46,21 @@ public class EditScreen extends Screen {
         bar.setPadding(0, dp(act, 12), 0, 0);
         TextView back = text(act, "←", 24, R.color.yazi);
         back.setGravity(Gravity.CENTER);
-        back.setContentDescription("Vazgeç");
+        back.setContentDescription(act.getString(R.string.cancel));
         back.setOnClickListener(v -> act.onBackPressed());
         bar.addView(back, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
-        TextView title = text(act, src == null ? "Yeni kestirme" : "Kestirmeyi düzenle", 22, R.color.yazi);
+        TextView title = text(act, act.getString(src == null ? R.string.new_shortcut : R.string.edit_shortcut), 22, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
         title.setPadding(dp(act, 4), 0, 0, 0);
         bar.addView(title);
         root.addView(bar);
 
         // İsim
-        root.addView(label(act, "İsim"));
+        root.addView(label(act, act.getString(R.string.name)));
         LinearLayout nameCard = card(act);
         EditText nameIn = new EditText(act);
         nameIn.setText(name);
-        nameIn.setHint("Örn. Mesai başı");
+        nameIn.setHint(R.string.name_hint);
         nameIn.setHintTextColor(act.getColor(R.color.soluk));
         nameIn.setTextColor(act.getColor(R.color.yazi));
         nameIn.setTextSize(18);
@@ -76,36 +76,36 @@ public class EditScreen extends Screen {
         root.addView(nameCard);
 
         // Saat
-        root.addView(label(act, "Saat"));
+        root.addView(label(act, act.getString(R.string.time)));
         LinearLayout timeCard = card(act);
         TextView time = text(act, hm(), 48, R.color.yazi);
         time.setTypeface(null, Typeface.BOLD);
         timeCard.addView(time);
-        timeCard.addView(text(act, "Değiştirmek için dokun", 13, R.color.soluk));
-        timeCard.setContentDescription("Saat " + hm() + ", değiştirmek için dokun");
+        timeCard.addView(text(act, act.getString(R.string.tap_to_change), 13, R.color.soluk));
+        timeCard.setContentDescription(act.getString(R.string.time_desc, hm()));
         timeCard.setOnClickListener(v -> new TimePickerDialog(act, (tp, hh, mm) -> {
             h = hh; m = mm;
             time.setText(hm());
-            timeCard.setContentDescription("Saat " + hm() + ", değiştirmek için dokun");
+            timeCard.setContentDescription(act.getString(R.string.time_desc, hm()));
         }, h, m, true).show());
         root.addView(timeCard);
 
         // Günler
-        root.addView(label(act, "Günler"));
+        root.addView(label(act, act.getString(R.string.days)));
         LinearLayout dayCard = card(act);
-        TextView daySummary = text(act, Auto.days(days), 14, R.color.soluk);
+        TextView daySummary = text(act, Auto.days(act, days), 14, R.color.soluk);
         daySummary.setPadding(dp(act, 4), dp(act, 10), 0, 0);
-        dayCard.addView(new DayPicker(act, days, d -> { days = d; daySummary.setText(Auto.days(d)); }));
+        dayCard.addView(new DayPicker(act, days, d -> { days = d; daySummary.setText(Auto.days(act, d)); }));
         dayCard.addView(daySummary);
         root.addView(dayCard);
 
         // Adımlar
-        root.addView(label(act, "Adımlar"));
+        root.addView(label(act, act.getString(R.string.steps)));
         stepBox = card(act);
         stepBox.setOnDragListener(this::onStepDrag);
         root.addView(stepBox);
         renderSteps();
-        TextView addStep = button(act, "+ Adım ekle", false, v -> StepPicker.pick(act, s -> { steps.add(s); renderSteps(); }));
+        TextView addStep = button(act, act.getString(R.string.add_step), false, v -> StepPicker.pick(act, s -> { steps.add(s); renderSteps(); }));
         LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
         addLp.topMargin = dp(act, 10);
         root.addView(addStep, addLp);
@@ -113,7 +113,7 @@ public class EditScreen extends Screen {
         // Kaydet
         LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
         saveLp.topMargin = dp(act, 28);
-        root.addView(button(act, "Kaydet", true, v -> save()), saveLp);
+        root.addView(button(act, act.getString(R.string.save), true, v -> save()), saveLp);
 
         ScrollView sv = new ScrollView(act);
         sv.addView(root);
@@ -125,7 +125,7 @@ public class EditScreen extends Screen {
     private void renderSteps() {
         stepBox.removeAllViews();
         if (steps.isEmpty()) {
-            TextView empty = text(stepBox.getContext(), "Henüz adım yok. Aşağıdan ekle.", 15, R.color.soluk);
+            TextView empty = text(stepBox.getContext(), act.getString(R.string.no_steps_yet), 15, R.color.soluk);
             empty.setPadding(0, dp(act, 8), 0, dp(act, 8));
             stepBox.addView(empty);
             return;
@@ -145,8 +145,8 @@ public class EditScreen extends Screen {
             row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
                 @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                     super.onInitializeAccessibilityNodeInfo(host, info);
-                    if (idx > 0) info.addAction(new AccessibilityAction(R.id.step_up, "Yukarı taşı"));
-                    if (idx < steps.size() - 1) info.addAction(new AccessibilityAction(R.id.step_down, "Aşağı taşı"));
+                    if (idx > 0) info.addAction(new AccessibilityAction(R.id.step_up, act.getString(R.string.move_up)));
+                    if (idx < steps.size() - 1) info.addAction(new AccessibilityAction(R.id.step_down, act.getString(R.string.move_down)));
                 }
                 @Override public boolean performAccessibilityAction(View host, int action, Bundle args) {
                     if (action == R.id.step_up) { if (idx > 0) move(idx, idx - 1); return idx > 0; }
@@ -167,7 +167,7 @@ public class EditScreen extends Screen {
             row.addView(lbl, new LinearLayout.LayoutParams(0, -2, 1));
             TextView del = text(act, "✕", 16, R.color.soluk);
             del.setGravity(Gravity.CENTER);
-            del.setContentDescription("Adımı sil: " + Auto.label(act, steps.get(i)));
+            del.setContentDescription(act.getString(R.string.delete_step, Auto.label(act, steps.get(i))));
             del.setOnClickListener(v -> { steps.remove(idx); renderSteps(); });
             row.addView(del, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
             stepBox.addView(row);
@@ -201,7 +201,7 @@ public class EditScreen extends Screen {
 
     private void save() {
         String n = name.trim();
-        JSONObject o = Auto.make(0, n.isEmpty() ? "Kestirme" : n, h, m, days, steps.toArray(new String[0]));
+        JSONObject o = Auto.make(0, n.isEmpty() ? act.getString(R.string.default_name) : n, h, m, days, steps.toArray(new String[0]));
         if (src == null) Auto.add(act, o);
         else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled")));
         act.onBackPressed(); // listeye dön; HomeScreen.onResume tazeler

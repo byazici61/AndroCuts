@@ -1,0 +1,63 @@
+<resources>
+    <string name="app_name">Android Kestirmeler</string>
+    <string name="access_desc">Kestirmelerin uygulamaları zorla durdurabilmesi için.</string>
+    <string name="notif_running">Kestirme çalışıyor</string>
+
+    <string name="perm_admin">✗ Ekran kapatma izni yok</string>
+    <string name="perm_overlay">✗ Arka plandan uygulama açma izni yok</string>
+    <string name="perm_battery">✗ Pil kısıtlaması açık</string>
+    <string name="perm_access">✗ Uygulama kapatma (erişilebilirlik) kapalı</string>
+    <string name="perm_fix">Bilgisayarda kur.sh\'yi çalıştır.</string>
+    <string name="new_shortcut">Yeni kestirme</string>
+    <string name="run_now">Şimdi çalıştır</string>
+    <string name="running">Çalıştırılıyor: %1$s</string>
+    <string name="delete_confirm">\"%1$s\" silinsin mi?</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="ok">Tamam</string>
+
+    <string name="edit_shortcut">Kestirmeyi düzenle</string>
+    <string name="name">İsim</string>
+    <string name="name_hint">Örn. Mesai başı</string>
+    <string name="time">Saat</string>
+    <string name="tap_to_change">Değiştirmek için dokun</string>
+    <string name="time_desc">Saat %1$s, değiştirmek için dokun</string>
+    <string name="days">Günler</string>
+    <string name="steps">Adımlar</string>
+    <string name="add_step">+ Adım ekle</string>
+    <string name="no_steps_yet">Henüz adım yok. Aşağıdan ekle.</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
+    <string name="delete_step">Adımı sil: %1$s</string>
+    <string name="save">Kaydet</string>
+    <string name="default_name">Kestirme</string>
+
+    <string name="pick_step">Adım</string>
+    <string name="pick_app">Uygulama</string>
+    <string name="seconds">saniye</string>
+    <string name="how_many_seconds">Kaç saniye?</string>
+    <string-array name="step_types">
+        <item>Wi-Fi aç</item>
+        <item>Wi-Fi kapat</item>
+        <item>Ekranı aç</item>
+        <item>Ekranı kapat</item>
+        <item>Uygulama aç</item>
+        <item>Uygulama kapat</item>
+        <item>Bekle</item>
+    </string-array>
+
+    <string name="step_open">%1$s aç</string>
+    <string name="step_close">%1$s kapat</string>
+    <string name="step_wait">%1$s sn bekle</string>
+    <string name="no_steps">(adım yok)</string>
+
+    <string-array name="day_short">
+        <item>Pzt</item><item>Sal</item><item>Çar</item><item>Per</item><item>Cum</item><item>Cmt</item><item>Paz</item>
+    </string-array>
+    <string name="days_every">Her gün</string>
+    <string name="days_weekdays">Hafta içi</string>
+    <string name="days_none">Gün seçilmedi (çalışmaz)</string>
+
+    <string name="seed_work_start">Mesai başı</string>
+    <string name="seed_work_end">Mesai sonu</string>
+</resources>

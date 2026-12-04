@@ -7,9 +7,9 @@ import org.json.JSONObject;
 public class RunService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("run", "Kestirme çalışıyor", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel("run", getString(R.string.notif_running), NotificationManager.IMPORTANCE_LOW));
         startForeground(1, new Notification.Builder(this, "run").setSmallIcon(android.R.drawable.ic_menu_recent_history)
-                .setContentTitle("Kestirme çalışıyor").build());
+                .setContentTitle(getString(R.string.notif_running)).build());
         int id = intent == null ? -1 : intent.getIntExtra("id", -1);
         new Thread(() -> {
             try {

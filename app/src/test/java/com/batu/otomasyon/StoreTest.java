@@ -12,6 +12,7 @@ import org.robolectric.*;
 
 /** Kestirme verisi üzerindeki işlemler: ilk kurulum, ekleme, düzenleme, açma/kapama, silme, zamanlama. */
 @RunWith(RobolectricTestRunner.class)
+@org.robolectric.annotation.Config(qualifiers = "tr") // metin beklentileri Türkçe; diğer diller LocaleTest'te
 public class StoreTest {
     Application app;
     AlarmManager am;

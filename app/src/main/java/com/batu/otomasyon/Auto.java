@@ -22,8 +22,8 @@ public class Auto {
         SharedPreferences p = prefs(c);
         if (!p.contains("list")) { // ilk açılışta örnek otomasyonlar
             JSONArray seed = new JSONArray();
-            seed.put(make(1, "Mesai başı", 9, 0, 0b0011111, "WIFI_ON", "SCREEN_ON", "OPEN:" + TEAMS));
-            seed.put(make(2, "Mesai sonu", 18, 0, 0b0011111, "CLOSE:" + TEAMS, "WIFI_OFF", "SCREEN_OFF"));
+            seed.put(make(1, c.getString(R.string.seed_work_start), 9, 0, 0b0011111, "WIFI_ON", "SCREEN_ON", "OPEN:" + TEAMS));
+            seed.put(make(2, c.getString(R.string.seed_work_end), 18, 0, 0b0011111, "CLOSE:" + TEAMS, "WIFI_OFF", "SCREEN_OFF"));
             save(c, seed);
             return seed;
         }
@@ -167,31 +167,30 @@ public class Auto {
     public static String label(Context c, String s) {
         String[] p = s.split(":", 2);
         switch (p[0]) {
-            case "WIFI_ON": return "Wi-Fi aç";
-            case "WIFI_OFF": return "Wi-Fi kapat";
-            case "SCREEN_ON": return "Ekranı aç";
-            case "SCREEN_OFF": return "Ekranı kapat";
-            case "OPEN": return appName(c, p[1]) + " aç";
-            case "CLOSE": return appName(c, p[1]) + " kapat";
-            case "WAIT": return p[1] + " sn bekle";
+            case "WIFI_ON": return c.getResources().getStringArray(R.array.step_types)[0];
+            case "WIFI_OFF": return c.getResources().getStringArray(R.array.step_types)[1];
+            case "SCREEN_ON": return c.getResources().getStringArray(R.array.step_types)[2];
+            case "SCREEN_OFF": return c.getResources().getStringArray(R.array.step_types)[3];
+            case "OPEN": return c.getString(R.string.step_open, appName(c, p[1]));
+            case "CLOSE": return c.getString(R.string.step_close, appName(c, p[1]));
+            case "WAIT": return c.getString(R.string.step_wait, p[1]);
         }
         return s;
     }
 
-    public static final String[] DAYS = {"Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"};
-
-    public static String days(int d) {
-        if (d == 0b1111111) return "Her gün";
-        if (d == 0b0011111) return "Hafta içi";
-        if (d == 0) return "Gün seçilmedi (çalışmaz)";
+    public static String days(Context c, int d) {
+        if (d == 0b1111111) return c.getString(R.string.days_every);
+        if (d == 0b0011111) return c.getString(R.string.days_weekdays);
+        if (d == 0) return c.getString(R.string.days_none);
+        String[] names = c.getResources().getStringArray(R.array.day_short);
         StringJoiner j = new StringJoiner(" ");
-        for (int i = 0; i < 7; i++) if ((d & (1 << i)) != 0) j.add(DAYS[i]);
+        for (int i = 0; i < 7; i++) if ((d & (1 << i)) != 0) j.add(names[i]);
         return j.toString();
     }
 
     public static String steps(Context c, JSONArray s) {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < s.length(); i++) b.append(i == 0 ? "" : " → ").append(label(c, s.optString(i)));
-        return b.length() == 0 ? "(adım yok)" : b.toString();
+        return b.length() == 0 ? c.getString(R.string.no_steps) : b.toString();
     }
 }

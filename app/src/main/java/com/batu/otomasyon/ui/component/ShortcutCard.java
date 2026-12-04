@@ -26,7 +26,7 @@ public class ShortcutCard extends LinearLayout {
         LinearLayout texts = vbox(c);
         texts.addView(text(c, String.format(Locale.ROOT, "%02d:%02d", o.optInt("h"), o.optInt("m")), 28,
                 o.optBoolean("enabled") ? R.color.yazi : R.color.soluk));
-        texts.addView(text(c, o.optString("name") + " · " + Auto.days(o.optInt("days")), 15, R.color.yazi));
+        texts.addView(text(c, o.optString("name") + " · " + Auto.days(c, o.optInt("days")), 15, R.color.yazi));
         TextView st = text(c, Auto.steps(c, o.optJSONArray("steps")), 13, R.color.soluk);
         st.setPadding(0, dp(c, 4), 0, 0);
         texts.addView(st);
@@ -35,12 +35,12 @@ public class ShortcutCard extends LinearLayout {
         TextView run = text(c, "▶", 16, R.color.vurgu);
         run.setGravity(Gravity.CENTER);
         run.setBackground(shape(c, GradientDrawable.OVAL, R.color.bg, 0));
-        run.setContentDescription("Şimdi çalıştır");
+        run.setContentDescription(c.getString(R.string.run_now));
         LinearLayout.LayoutParams runLp = new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44));
         runLp.setMarginEnd(dp(c, 8));
         run.setOnClickListener(v -> {
             c.startForegroundService(new Intent(c, RunService.class).putExtra("id", id));
-            toast(c, "Çalıştırılıyor: " + o.optString("name"));
+            toast(c, c.getString(R.string.running, o.optString("name")));
         });
         addView(run, runLp);
 
@@ -54,9 +54,9 @@ public class ShortcutCard extends LinearLayout {
 
         setOnClickListener(onEdit);
         setOnLongClickListener(v -> {
-            new AlertDialog.Builder(c).setMessage("\"" + o.optString("name") + "\" silinsin mi?")
-                    .setPositiveButton("Sil", (d, w) -> { Auto.update(c, id, x -> null); onChanged.run(); })
-                    .setNegativeButton("Vazgeç", null).show();
+            new AlertDialog.Builder(c).setMessage(c.getString(R.string.delete_confirm, o.optString("name")))
+                    .setPositiveButton(R.string.delete, (d, w) -> { Auto.update(c, id, x -> null); onChanged.run(); })
+                    .setNegativeButton(R.string.cancel, null).show();
             return true;
         });
     }

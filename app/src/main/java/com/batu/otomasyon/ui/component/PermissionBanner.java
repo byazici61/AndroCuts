@@ -22,11 +22,11 @@ public class PermissionBanner extends TextView {
         boolean overlay = Settings.canDrawOverlays(c);
         boolean battery = c.getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(c.getPackageName());
         StringBuilder miss = new StringBuilder();
-        if (!admin) miss.append("✗ Ekran kapatma izni yok\n");
-        if (!overlay) miss.append("✗ Arka plandan uygulama açma izni yok\n");
-        if (!battery) miss.append("✗ Pil kısıtlaması açık\n");
-        if (ClickService.instance == null) miss.append("✗ Uygulama kapatma (erişilebilirlik) kapalı\n");
-        setText(miss.length() == 0 ? "" : miss + "Bilgisayarda kur.sh'yi çalıştır.");
+        if (!admin) miss.append(c.getString(R.string.perm_admin)).append('\n');
+        if (!overlay) miss.append(c.getString(R.string.perm_overlay)).append('\n');
+        if (!battery) miss.append(c.getString(R.string.perm_battery)).append('\n');
+        if (ClickService.instance == null) miss.append(c.getString(R.string.perm_access)).append('\n');
+        setText(miss.length() == 0 ? "" : miss + c.getString(R.string.perm_fix));
         setVisibility(miss.length() == 0 ? View.GONE : View.VISIBLE);
     }
 }

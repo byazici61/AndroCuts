@@ -35,7 +35,7 @@ public final class Ui {
 
     /** Form bölüm başlığı: küçük, soluk, büyük harf. */
     public static TextView label(Context c, String s) {
-        TextView t = text(c, s.toUpperCase(new java.util.Locale("tr")), 12, com.batu.otomasyon.R.color.soluk);
+        TextView t = text(c, s.toUpperCase(c.getResources().getConfiguration().getLocales().get(0)) /* Türkçede i → İ */, 12, com.batu.otomasyon.R.color.soluk);
         t.setLetterSpacing(0.08f);
         t.setPadding(dp(c, 4), dp(c, 20), 0, dp(c, 8));
         return t;

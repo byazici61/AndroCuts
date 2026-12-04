@@ -26,11 +26,4 @@ public class NextTest {
         assertEquals(at(2026, 12, 11, 9, 0).getTimeInMillis(), Auto.next(at(2026, 12, 4, 9, 0), 9, 0, 1 << 4));
         assertEquals(-1, Auto.next(at(2026, 12, 4, 9, 0), 9, 0, 0));
     }
-
-    @Test public void daysLabel() {
-        assertEquals("Hafta içi", Auto.days(0b0011111));
-        assertEquals("Her gün", Auto.days(0b1111111));
-        assertEquals("Pzt Paz", Auto.days(1 | 1 << 6));
-        assertEquals("Gün seçilmedi (çalışmaz)", Auto.days(0));
-    }
 }
