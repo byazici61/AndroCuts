@@ -19,7 +19,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
   - Bağlantı aç (ör. Teams toplantı linki; `https://` yazılmazsa eklenir)
   - Bildirim göster (hatırlatma), titret (sn)
   - N saniye bekle
-- Düzenleme sayfasının başlığındaki ▶ ekrandaki adımları (kaydedilmemiş olsalar da) hemen çalıştırır; ana ekrandaki anahtarla kestirme açılıp kapatılır.
+- Kaydet ve ▶, isim ve en az bir adım girilene kadar pasif. Düzenleme sayfasının başlığındaki ▶ ekrandaki adımları (kaydedilmemiş olsalar da) hemen çalıştırır; ana ekrandaki anahtarla kestirme açılıp kapatılır.
 - Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır). Kart sola kaydırılınca çıkan çöp kutusuyla ya da uzun basarak, onaydan sonra silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
 - Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:

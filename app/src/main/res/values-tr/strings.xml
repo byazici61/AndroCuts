@@ -33,7 +33,6 @@
     <string name="move_down">Aşağı taşı</string>
     <string name="delete_step">Adımı sil: %1$s</string>
     <string name="save">Kaydet</string>
-    <string name="default_name">Kestirme</string>
 
     <string name="pick_step">Adım</string>
     <string name="pick_app">Uygulama</string>

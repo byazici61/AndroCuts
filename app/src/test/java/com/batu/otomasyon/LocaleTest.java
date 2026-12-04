@@ -75,8 +75,9 @@ public class LocaleTest {
         page = act.findViewById(android.R.id.content);
         assertNotNull(UiTest.byText(page, "New shortcut"));
         assertNotNull(UiTest.byText(page, null, "Add step"));
-        UiTest.click(UiTest.byText(page, "Save"));
-        assertEquals("Shortcut", Auto.find(act, 3).optString("name"));
+        UiTest.click(UiTest.byText(page, "Save")); // isim ve adım yokken pasif: kaydetmez
+        assertNull(Auto.find(act, 3));
+        assertNotNull(UiTest.byText(act.findViewById(android.R.id.content), "New shortcut"));
     }
 
     @Test @Config(qualifiers = "de") public void unsupportedLanguageFallsBackToEnglish() {

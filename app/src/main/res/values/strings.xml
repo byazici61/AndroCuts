@@ -36,7 +36,6 @@
     <string name="move_down">Move down</string>
     <string name="delete_step">Delete step: %1$s</string>
     <string name="save">Save</string>
-    <string name="default_name">Shortcut</string>
 
     <!-- Adım seçici -->
     <string name="pick_step">Step</string>

@@ -54,12 +54,6 @@ public class UiTest {
         assertEquals(expected.toString(), i.getStringExtra("steps"));
     }
 
-    @Test public void runButtonWithNoStepsStartsNothing() {
-        click(byDesc(page(), "Yeni kestirme"));
-        click(byDesc(page(), "Şimdi çalıştır"));
-        assertNull(shadowOf(act).getNextStartedService());
-    }
-
     @Test public void switchDisablesShortcut() {
         click(all(page(), Switch.class).get(0));
         assertFalse(Auto.find(act, 1).optBoolean("enabled"));
@@ -134,16 +128,39 @@ public class UiTest {
 
     // --- Ekleme / düzenleme sayfası ---
 
-    @Test public void fabAddsNewShortcutWithDefaults() {
+    @Test public void saveAndRunNeedNameAndAStep() {
         click(byDesc(page(), "Yeni kestirme"));
         assertNotNull(byText(page(), "Yeni kestirme"));
+        View save = byText(page(), "Kaydet"), run = byDesc(page(), "Şimdi çalıştır");
+        assertFalse(save.isEnabled()); assertFalse(run.isEnabled());
+        click(save); click(run); // pasifken hiçbir şey olmaz
+        assertNotNull(byText(page(), "Yeni kestirme"));
+        assertNull(shadowOf(act).getNextStartedService());
+
+        name("  "); pickStep("Wi-Fi aç"); // yalnız boşluk isim sayılmaz
+        assertFalse(save.isEnabled()); assertFalse(run.isEnabled());
+        name("Sabah"); steps0();
+        assertFalse("adımsız", save.isEnabled());
+        pickStep("Wi-Fi aç");
+        assertTrue(save.isEnabled()); assertTrue(run.isEnabled());
+        name("");
+        assertFalse("isimsiz", save.isEnabled());
+    }
+
+    void name(String s) { all(page(), EditText.class).get(0).setText(s); }
+
+    void steps0() { while (byDesc(page(), "Adımı sil: Wi-Fi aç") != null) click(byDesc(page(), "Adımı sil: Wi-Fi aç")); }
+
+    @Test public void fabAddsNewShortcutWithDefaults() {
+        click(byDesc(page(), "Yeni kestirme"));
+        name("Sabah"); pickStep("Wi-Fi aç");
         click(byText(page(), "Kaydet"));
         assertEquals(3, all(page(), ShortcutCard.class).size()); // listeye döndü
         JSONObject o = Auto.find(act, 3);
-        assertEquals("Kestirme", o.optString("name")); // boş isim → varsayılan
+        assertEquals("Sabah", o.optString("name"));
         assertEquals(9, o.optInt("h"));
         assertEquals(0b0011111, o.optInt("days"));
-        assertEquals(0, o.optJSONArray("steps").length());
+        assertEquals("[\"WIFI_ON\"]", o.optJSONArray("steps").toString());
     }
 
     @Test public void editRenameTimeDaysReorderDeleteAndSave() throws Exception {
@@ -201,6 +218,7 @@ public class UiTest {
     @Test public void stepPickerAddsEveryStepType() {
         StepsTest.installLauncherApp("com.ornek", "Örnek");
         click(byDesc(page(), "Yeni kestirme"));
+        name("Hepsi");
         assertNotNull(byText(page(), "Henüz adım yok. Aşağıdan ekle."));
         String[] simple = {"Wi-Fi aç", "Wi-Fi kapat", "Bluetooth aç", "Bluetooth kapat", "Ekranı aç", "Ekranı kapat",
                 "Feneri aç", "Feneri kapat", "Rahatsız Etmeyin aç", "Rahatsız Etmeyin kapat", "Tüm uygulamaları kapat"};

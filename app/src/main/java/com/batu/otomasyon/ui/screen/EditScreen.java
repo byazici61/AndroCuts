@@ -24,6 +24,7 @@ public class EditScreen extends Screen {
     private int h, m, days;
     private final List<String> steps = new ArrayList<>();
     private LinearLayout stepBox;
+    private View saveBtn, runBtn; // isim ve en az bir adım yokken pasif
     private int dragging = -1; // sürüklenen adımın o anki sırası
 
     public EditScreen(MainActivity act, JSONObject src) {
@@ -57,6 +58,7 @@ public class EditScreen extends Screen {
         run.setScaleType(ImageView.ScaleType.FIT_CENTER);
         run.setPadding(dp(act, 13), dp(act, 13), dp(act, 13), dp(act, 13)); // 18dp simge; dokunma alanı 44dp
         bar.addView(run, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+        runBtn = run;
         alignToCaps(run, title);
         root.addView(bar);
 
@@ -75,7 +77,7 @@ public class EditScreen extends Screen {
         nameIn.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            public void afterTextChanged(android.text.Editable s) { name = s.toString(); }
+            public void afterTextChanged(android.text.Editable s) { name = s.toString(); updateActions(); }
         });
         nameCard.addView(nameIn);
         root.addView(nameCard);
@@ -119,7 +121,9 @@ public class EditScreen extends Screen {
         // Kaydet
         LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
         saveLp.topMargin = dp(act, 28);
-        root.addView(button(act, act.getString(R.string.save), true, v -> save()), saveLp);
+        saveBtn = button(act, act.getString(R.string.save), true, v -> save());
+        root.addView(saveBtn, saveLp);
+        updateActions();
 
         ScrollView sv = new ScrollView(act);
         sv.addView(root);
@@ -128,7 +132,16 @@ public class EditScreen extends Screen {
 
     private String hm() { return String.format(Locale.ROOT, "%02d:%02d", h, m); }
 
+    private boolean complete() { return !name.trim().isEmpty() && !steps.isEmpty(); }
+
+    /** Kaydet ve ▶ yalnızca isim ve en az bir adım varken etkin. */
+    private void updateActions() {
+        if (saveBtn == null) return; // build sırasında, butonlar henüz yok
+        for (View b : new View[]{saveBtn, runBtn}) { b.setEnabled(complete()); b.setAlpha(complete() ? 1f : 0.4f); }
+    }
+
     private void renderSteps() {
+        updateActions();
         stepBox.removeAllViews();
         if (steps.isEmpty()) {
             TextView empty = text(stepBox.getContext(), act.getString(R.string.no_steps_yet), 15, R.color.soluk);
@@ -204,14 +217,15 @@ public class EditScreen extends Screen {
 
     /** Ekrandaki (kaydedilmemiş olabilir) adımları hemen çalıştırır. */
     private void runNow() {
-        if (steps.isEmpty()) { toast(act, act.getString(R.string.no_steps_yet)); return; }
+        if (!complete()) return;
         act.startForegroundService(new android.content.Intent(act, RunService.class).putExtra("steps", new JSONArray(steps).toString()));
-        toast(act, act.getString(R.string.running, name.trim().isEmpty() ? act.getString(R.string.default_name) : name.trim()));
+        toast(act, act.getString(R.string.running, name.trim()));
     }
 
     private void save() {
+        if (!complete()) return;
         String n = name.trim();
-        JSONObject o = Auto.make(0, n.isEmpty() ? act.getString(R.string.default_name) : n, h, m, days, steps.toArray(new String[0]));
+        JSONObject o = Auto.make(0, n, h, m, days, steps.toArray(new String[0]));
         if (src == null) Auto.add(act, o);
         else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled")));
         act.onBackPressed(); // listeye dön; HomeScreen.onResume tazeler
