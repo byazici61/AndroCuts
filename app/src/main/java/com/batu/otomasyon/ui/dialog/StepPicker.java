@@ -24,7 +24,7 @@ public final class StepPicker {
             {"URL"}, {"NOTIFY"}, {"VIBRATE"}, {"WAIT"}};
 
     public static void pick(Context c, Picked cb) {
-        new AlertDialog.Builder(c).setTitle(R.string.pick_step)
+        new AlertDialog.Builder(c).setCustomTitle(backTitle(c, c.getString(R.string.pick_step), null))
                 .setItems(c.getResources().getStringArray(R.array.step_groups), (d, g) -> openGroup(c, g, cb)).show();
     }
 
@@ -52,19 +52,31 @@ public final class StepPicker {
         return b.setCustomTitle(backTitle(c, title, () -> { self[0].dismiss(); back.run(); }));
     }
 
-    /** Solunda geri oku olan pencere başlığı. */
+    /** Pencere başlığı: onBack verilirse solunda geri oku; altında seçeneklerden ayıran ince çizgi. */
     static View backTitle(Context c, String title, Runnable onBack) {
         LinearLayout bar = new LinearLayout(c);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(Ui.dp(c, 7), Ui.dp(c, 12), Ui.dp(c, 24), 0); // okun ucu liste metinleriyle (24dp) hizalı
-        ImageView back = Ui.icon(c, R.drawable.ic_arrow_back, R.color.yazi, c.getString(R.string.back), v -> onBack.run());
-        back.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        back.setPadding(Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14)); // 48dp dokunma alanında 20dp ok
-        bar.addView(back, new LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)));
+        bar.setMinimumHeight(Ui.dp(c, 48));
         TextView t = Ui.text(c, title, 20, R.color.yazi);
+        if (onBack != null) {
+            bar.setPadding(Ui.dp(c, 7), 0, Ui.dp(c, 24), 0); // okun ucu liste metinleriyle (24dp) hizalı
+            ImageView back = Ui.icon(c, R.drawable.ic_arrow_back, R.color.yazi, c.getString(R.string.back), v -> onBack.run());
+            back.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            back.setPadding(Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14)); // 48dp dokunma alanında 20dp ok
+            bar.addView(back, new LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)));
+            Ui.alignToCaps(back, t);
+        } else bar.setPadding(Ui.dp(c, 24), 0, Ui.dp(c, 24), 0);
         bar.addView(t);
-        Ui.alignToCaps(back, t);
-        return bar;
+
+        LinearLayout box = Ui.vbox(c);
+        box.setPadding(0, Ui.dp(c, 12), 0, 0);
+        box.addView(bar);
+        View line = new View(c);
+        line.setBackgroundColor(c.getColor(R.color.yazi) & 0x00FFFFFF | 0x1F000000); // yazı rengi %12
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, Ui.dp(c, 1)));
+        lp.setMargins(Ui.dp(c, 24), Ui.dp(c, 8), Ui.dp(c, 24), Ui.dp(c, 4));
+        box.addView(line, lp);
+        return box;
     }
 
     /** Seçilen koda göre gereken parametreyi sorup adımı döner; back: bir önceki pencereyi yeniden açar. */
@@ -94,7 +106,7 @@ public final class StepPicker {
         EditText e = new EditText(c);
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setHint(hint);
-        withBack(c, title, back).setMessage(question).setView(padded(c, e)).setPositiveButton(R.string.ok, (d, w) -> {
+        withBack(c, title, back).setView(padded(c, question, e)).setPositiveButton(R.string.ok, (d, w) -> {
             try { cb.on(Math.max(min, Math.min(max, Long.parseLong(e.getText().toString())))); }
             catch (NumberFormatException ignored) { /* boş ya da çok uzun sayı */ }
         }).show();
@@ -105,18 +117,21 @@ public final class StepPicker {
         EditText e = new EditText(c);
         e.setInputType(InputType.TYPE_CLASS_TEXT | inputVariation);
         e.setSingleLine();
-        withBack(c, title, back).setMessage(question).setView(padded(c, e)).setPositiveButton(R.string.ok, (d, w) -> {
+        withBack(c, title, back).setView(padded(c, question, e)).setPositiveButton(R.string.ok, (d, w) -> {
             String t = e.getText().toString().trim();
             if (!t.isEmpty()) cb.on(t);
         }).show();
     }
 
-    /** Giriş kutusunu pencere metinleriyle aynı yatay boşluğa (24dp; EditText'in kendi 4dp'si dahil) alır. */
-    static View padded(Context c, View v) {
-        FrameLayout f = new FrameLayout(c);
-        f.setPadding(Ui.dp(c, 20), Ui.dp(c, 4), Ui.dp(c, 20), 0);
-        f.addView(v);
-        return f;
+    /** Soru metni + giriş kutusu; pencere metinleriyle aynı yatay boşlukta (24dp; EditText'in kendi 4dp'si dahil), çizgiden ayrık. */
+    static View padded(Context c, String question, View input) {
+        LinearLayout box = Ui.vbox(c);
+        box.setPadding(Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 20), 0);
+        TextView q = Ui.text(c, question, 16, R.color.yazi);
+        q.setPadding(Ui.dp(c, 4), 0, Ui.dp(c, 4), Ui.dp(c, 8));
+        box.addView(q);
+        box.addView(input);
+        return box;
     }
 
     /** names dizisinden seçtirip codes içindeki karşılığını döner. */

@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.view.*;
 import android.widget.*;
 import com.batu.otomasyon.ui.component.ShortcutCard;
+import com.batu.otomasyon.ui.component.SwipeToDelete;
 import com.batu.otomasyon.ui.dialog.StepPicker;
 import java.util.*;
 import org.json.*;
@@ -63,6 +64,45 @@ public class UiTest {
         click(all(page(), Switch.class).get(0));
         assertFalse(Auto.find(act, 1).optBoolean("enabled"));
         assertFalse(all(page(), Switch.class).get(0).isChecked()); // liste tazelendi
+    }
+
+    @Test public void swipeLeftRevealsTrashThatDeletesAfterConfirm() {
+        SwipeToDelete row = all(page(), SwipeToDelete.class).get(0);
+        View trash = byDesc(row, "Sil");
+        assertEquals(View.INVISIBLE, trash.getVisibility());
+
+        swipe(row, -20); // parmak titremesi: açılmaz
+        assertFalse(row.isOpen());
+        swipe(row, -400);
+        assertTrue(row.isOpen());
+        assertEquals(View.VISIBLE, trash.getVisibility());
+
+        tapCard(row); // açıkken karta dokunmak düzenlemeyi açmaz, kapatır
+        assertFalse(row.isOpen());
+        assertEquals(2, all(page(), ShortcutCard.class).size());
+
+        swipe(row, -400);
+        click(trash);
+        click(ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE));
+        assertNull(Auto.find(act, 1));
+        assertEquals(1, all(page(), ShortcutCard.class).size());
+    }
+
+    /** Satırın sağından başlayıp yatayda dx kadar kaydırır. */
+    void swipe(View row, float dx) {
+        float x = row.getWidth() - 10, y = row.getHeight() / 2f;
+        long t = android.os.SystemClock.uptimeMillis();
+        row.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0));
+        for (int i = 1; i <= 5; i++) row.dispatchTouchEvent(MotionEvent.obtain(t, t + i * 10, MotionEvent.ACTION_MOVE, x + dx * i / 5, y, 0));
+        row.dispatchTouchEvent(MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, x + dx, y, 0));
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300));
+    }
+
+    void tapCard(View row) {
+        long t = android.os.SystemClock.uptimeMillis();
+        row.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 20, 20, 0));
+        row.dispatchTouchEvent(MotionEvent.obtain(t, t + 50, MotionEvent.ACTION_UP, 20, 20, 0));
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300));
     }
 
     @Test public void longPressDeletesAfterConfirm() {
@@ -247,8 +287,10 @@ public class UiTest {
         click(byDesc(page(), "Yeni kestirme"));
         assertEquals("Adım ekle", byText(page(), null, "Adım ekle").getContentDescription().toString());
         click(byText(page(), null, "Adım ekle"));
+        assertHeader("Adım", false); // ilk listede geri yok, başlık çizgiyle ayrık
         // Ses → Ses seviyesi → Medya → yüzde; her ← bir öncekine
-        pickItem("Ses"); pickItem("Ses seviyesi"); pickItem("Medya");
+        pickItem("Ses");
+        assertHeader("Ses", true); pickItem("Ses seviyesi"); pickItem("Medya");
         assertFalse(all(top().getWindow().getDecorView(), EditText.class).isEmpty());
         back(); assertItems("Medya", "Zil", "Alarm");
         back(); assertItems("Zil modu", "Ses seviyesi");
@@ -264,6 +306,17 @@ public class UiTest {
         back(); assertItems("Uygulama aç", "Uygulama kapat");
         pickItem("Uygulama kapat"); pickItem("Örnek"); // ileri yol hâlâ çalışıyor
         assertNotNull(byText(page(), "Örnek kapat"));
+    }
+
+    /** Pencerenin kendi başlığı var, geri oku (isteniyorsa) var ve altında ayırıcı çizgi var. */
+    void assertHeader(String title, boolean hasBack) {
+        View root = top().getWindow().getDecorView();
+        TextView t = byText(root, title);
+        assertNotNull(title, t);
+        assertEquals(hasBack, byDesc(root, "Geri") != null);
+        ViewGroup box = (ViewGroup) t.getParent().getParent();
+        View line = box.getChildAt(1);
+        assertTrue("başlığın altında ince çizgi yok", line != null && line.getLayoutParams().height > 0 && line.getLayoutParams().height <= 3);
     }
 
     AlertDialog top() { return ShadowAlertDialog.getLatestAlertDialog(); }

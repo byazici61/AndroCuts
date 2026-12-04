@@ -11,7 +11,7 @@ import java.util.Locale;
 import org.json.JSONObject;
 import static com.batu.otomasyon.ui.Ui.*;
 
-/** Tek kestirme kartı: saat, ad, günler, adımlar, aç/kapa anahtarı. Dokun: düzenle, uzun bas: sil. */
+/** Tek kestirme kartı: saat, ad, günler, adımlar, aç/kapa anahtarı. Dokun: düzenle, uzun bas: sil (sola kaydırma SwipeToDelete ile). */
 public class ShortcutCard extends LinearLayout {
     public ShortcutCard(Context c, JSONObject o, Runnable onChanged, OnClickListener onEdit) {
         super(c);
@@ -19,9 +19,6 @@ public class ShortcutCard extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         setPadding(dp(c, 16), dp(c, 14), dp(c, 12), dp(c, 14));
         setBackground(shape(c, GradientDrawable.RECTANGLE, R.color.kart, 16));
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
-        rlp.setMargins(0, dp(c, 6), 0, dp(c, 6));
-        setLayoutParams(rlp);
 
         LinearLayout texts = vbox(c);
         texts.addView(text(c, String.format(Locale.ROOT, "%02d:%02d", o.optInt("h"), o.optInt("m")), 28,
@@ -41,11 +38,18 @@ public class ShortcutCard extends LinearLayout {
         addView(sw);
 
         setOnClickListener(onEdit);
-        setOnLongClickListener(v -> {
-            new AlertDialog.Builder(c).setMessage(c.getString(R.string.delete_confirm, o.optString("name")))
-                    .setPositiveButton(R.string.delete, (d, w) -> { Auto.update(c, id, x -> null); onChanged.run(); })
-                    .setNegativeButton(R.string.cancel, null).show();
-            return true;
-        });
+        setOnLongClickListener(v -> { confirmDelete(); return true; }); // kaydırmanın erişilebilir karşılığı
+        this.o = o; this.onChanged = onChanged;
+    }
+
+    private final JSONObject o;
+    private final Runnable onChanged;
+
+    /** Onay sorup kestirmeyi siler (uzun basış ve sola kaydırıp çöp kutusu). */
+    public void confirmDelete() {
+        Context c = getContext();
+        new AlertDialog.Builder(c).setMessage(c.getString(R.string.delete_confirm, o.optString("name")))
+                .setPositiveButton(R.string.delete, (d, w) -> { Auto.update(c, o.optInt("id"), x -> null); onChanged.run(); })
+                .setNegativeButton(R.string.cancel, null).show();
     }
 }

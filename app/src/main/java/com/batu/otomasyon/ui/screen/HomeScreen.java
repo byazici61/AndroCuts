@@ -61,7 +61,10 @@ public class HomeScreen extends Screen {
         JSONArray a = Auto.load(act);
         for (int i = 0; i < a.length(); i++) {
             org.json.JSONObject o = a.optJSONObject(i);
-            list.addView(new ShortcutCard(act, o, this::onResume, v -> act.open(new EditScreen(act, o))));
+            ShortcutCard card = new ShortcutCard(act, o, this::onResume, v -> act.open(new EditScreen(act, o)));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.setMargins(0, dp(act, 6), 0, dp(act, 6));
+            list.addView(new SwipeToDelete(act, card, act.getString(R.string.delete), card::confirmDelete), lp);
         }
     }
 }
