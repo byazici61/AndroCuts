@@ -8,7 +8,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
 ## Özellikler
 
 - Her kestirmenin bir adı, saati, çalışacağı günler ve sıralı adımları var.
-- Adım türleri:
+- Adım türleri (seçicide konuya göre gruplu: önce Wi-Fi, Ekran, Ses… seçilir, sonra açmak mı kapatmak mı; ← ile listeye dönülür):
   - Wi-Fi aç / kapat, Bluetooth aç / kapat
   - Ekranı aç / kapat, parlaklık (%), ekran zaman aşımı (sn)
   - Feneri aç / kapat
@@ -18,7 +18,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
   - Bağlantı aç (ör. Teams toplantı linki; `https://` yazılmazsa eklenir)
   - Bildirim göster (hatırlatma), titret (sn)
   - N saniye bekle
-- ▶ ile kestirme hemen çalıştırılabilir; anahtarla açılıp kapatılır.
+- Düzenleme sayfasının başlığındaki ▶ ekrandaki adımları (kaydedilmemiş olsalar da) hemen çalıştırır; ana ekrandaki anahtarla kestirme açılıp kapatılır.
 - Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır), uzun basınca silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
 - Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:
@@ -104,7 +104,7 @@ app/src/test/.../
   StoreTest.java   Ekleme, düzenleme, açma/kapama, silme, alarm kurma, açılışta yeniden kurma
   LocaleTest.java  Her metnin her dilde olması, Türkçe/İngilizce arayüz, koda sabit metin yazılmaması
   SettingsTest.java  Ayarlar paneli, dil/tema seçimi ve uygulanması
-  UiTest.java      Ekrandaki tüm eylemler: çalıştır, anahtar, sil, ekle, düzenle, saat, günler, sıralama, adım seçici, geri
+  UiTest.java      Ekrandaki tüm eylemler: çalıştır (düzenleme başlığı), anahtar, sil, ekle, düzenle, saat, günler, sıralama, gruplu adım seçici, geri
 kur.sh                           Derle + kur + izinleri ver
 guncelle.sh                      Hızlı güncelleme; -w ile kaydettikçe otomatik
 ```

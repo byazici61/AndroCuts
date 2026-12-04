@@ -74,7 +74,7 @@ public class LocaleTest {
         UiTest.click(UiTest.byDesc(page, "New shortcut"));
         page = act.findViewById(android.R.id.content);
         assertNotNull(UiTest.byText(page, "New shortcut"));
-        assertNotNull(UiTest.byText(page, "+ Add step"));
+        assertNotNull(UiTest.byText(page, null, "Add step"));
         UiTest.click(UiTest.byText(page, "Save"));
         assertEquals("Shortcut", Auto.find(act, 3).optString("name"));
     }

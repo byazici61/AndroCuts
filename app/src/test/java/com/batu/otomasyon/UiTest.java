@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.view.*;
 import android.widget.*;
 import com.batu.otomasyon.ui.component.ShortcutCard;
+import com.batu.otomasyon.ui.dialog.StepPicker;
 import java.util.*;
 import org.json.*;
 import org.junit.*;
@@ -40,11 +41,22 @@ public class UiTest {
         assertNotNull(byText(page(), "Mesai başı · Hafta içi"));
     }
 
-    @Test public void runButtonStartsService() {
+    @Test public void runButtonInEditHeaderRunsStepsOnScreen() {
+        assertNull("ana ekran kartlarında çalıştır butonu yok", byDesc(page(), "Şimdi çalıştır"));
+        click(all(page(), ShortcutCard.class).get(0));
+        click(byDesc(page(), "Adımı sil: Wi-Fi aç")); // kaydetmeden
         click(byDesc(page(), "Şimdi çalıştır"));
         android.content.Intent i = shadowOf(act).getNextStartedService();
         assertEquals(RunService.class.getName(), i.getComponent().getClassName());
-        assertEquals(1, i.getIntExtra("id", -1));
+        JSONArray expected = Auto.find(act, 1).optJSONArray("steps");
+        expected.remove(0); // kaydedilmemiş değişiklik de çalışır
+        assertEquals(expected.toString(), i.getStringExtra("steps"));
+    }
+
+    @Test public void runButtonWithNoStepsStartsNothing() {
+        click(byDesc(page(), "Yeni kestirme"));
+        click(byDesc(page(), "Şimdi çalıştır"));
+        assertNull(shadowOf(act).getNextStartedService());
     }
 
     @Test public void switchDisablesShortcut() {
@@ -207,6 +219,29 @@ public class UiTest {
         }
     }
 
+    @Test public void pickerIsGroupedAndEveryCodeInExactlyOneGroup() {
+        List<String> seen = new ArrayList<>();
+        for (String[] g : StepPicker.GROUPS) seen.addAll(Arrays.asList(g));
+        Collections.sort(seen);
+        List<String> codes = new ArrayList<>(Arrays.asList(Auto.STEP_CODES));
+        Collections.sort(codes);
+        assertEquals(codes, seen);
+        assertEquals(StepPicker.GROUPS.length, act.getResources().getStringArray(R.array.step_groups).length);
+
+        click(byDesc(page(), "Yeni kestirme"));
+        click(byText(page(), null, "Adım ekle"));
+        assertEquals(StepPicker.GROUPS.length, shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getItems().length);
+        pickItem("Wi-Fi"); // açmak mı kapatmak mı ikinci seçimde
+        assertEquals(Arrays.asList("Wi-Fi aç", "Wi-Fi kapat"), Arrays.asList(shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getItems()));
+        AlertDialog sub = ShadowAlertDialog.getLatestAlertDialog();
+        click(byDesc(sub.getWindow().getDecorView(), "Geri")); // ← grup listesine döner
+        assertFalse(sub.isShowing());
+        assertEquals(StepPicker.GROUPS.length, shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getItems().length);
+        pickItem("Wi-Fi");
+        pickItem("Wi-Fi kapat");
+        assertNotNull(byText(page(), "Wi-Fi kapat"));
+    }
+
     @Test public void emptyOrInvalidInputsAddNothing() {
         click(byDesc(page(), "Yeni kestirme"));
         pickStep("Bekle"); type("");
@@ -218,9 +253,15 @@ public class UiTest {
 
     // --- yardımcılar ---
 
+    /** Adımı step_types metniyle seçer: önce grubunu, grupta birden çok seçenek varsa sonra kendisini. */
     void pickStep(String label) {
-        click(byText(page(), "+ Adım ekle"));
-        pickItem(label);
+        click(byText(page(), null, "Adım ekle"));
+        String code = Auto.STEP_CODES[Arrays.asList(act.getResources().getStringArray(R.array.step_types)).indexOf(label)];
+        for (int g = 0; g < StepPicker.GROUPS.length; g++) {
+            if (!Arrays.asList(StepPicker.GROUPS[g]).contains(code)) continue;
+            pickItem(act.getResources().getStringArray(R.array.step_groups)[g]);
+            if (StepPicker.GROUPS[g].length > 1) pickItem(label);
+        }
     }
 
     /** Açık soru penceresine yazıp Tamam'a basar. */

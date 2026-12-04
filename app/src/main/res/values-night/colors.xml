@@ -6,7 +6,7 @@
     <color name="soluk">#9A9CA8</color>
     <color name="vurgu">#A5B4E8</color>
     <color name="vurguUzeri">#1C2340</color> <!-- vurgu zemini üstündeki yazı/simge -->
-    <color name="izAcik">#1C2340</color>     <!-- anahtar izi: açık -->
-    <color name="izKapali">#1C1D22</color>   <!-- anahtar izi: kapalı -->
+    <color name="izAcik">#8796D4</color>     <!-- anahtar izi: açık -->
+    <color name="izKapali">#7A7F8D</color>   <!-- anahtar izi: kapalı -->
     <color name="perde">#99000000</color>    <!-- açılır panelin arkasındaki karartma -->
 </resources>

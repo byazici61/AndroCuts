@@ -1,7 +1,6 @@
 package com.batu.otomasyon.ui.component;
 
 import android.app.Activity;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.view.*;
 import android.view.animation.DecelerateInterpolator;
@@ -41,10 +40,8 @@ public class SettingsDrawer extends FrameLayout {
         TextView title = text(act, act.getString(R.string.settings), 22, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
         bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView x = text(act, "✕", 18, R.color.soluk);
-        x.setGravity(Gravity.CENTER);
-        x.setContentDescription(act.getString(R.string.close));
-        x.setOnClickListener(v -> close());
+        ImageView x = icon(act, R.drawable.ic_close, R.color.soluk, act.getString(R.string.close), v -> close());
+        alignToCaps(x, title);
         bar.addView(x, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
         panel.addView(bar);
 
@@ -83,12 +80,6 @@ public class SettingsDrawer extends FrameLayout {
 
     /** Başlıktaki dişli simgesi. */
     public static ImageView gearButton(Activity act, View.OnClickListener onClick) {
-        ImageView g = new ImageView(act);
-        g.setImageResource(R.drawable.ic_settings);
-        g.setImageTintList(ColorStateList.valueOf(act.getColor(R.color.yazi)));
-        g.setScaleType(ImageView.ScaleType.CENTER);
-        g.setContentDescription(act.getString(R.string.settings));
-        g.setOnClickListener(onClick);
-        return g;
+        return icon(act, R.drawable.ic_settings, R.color.yazi, act.getString(R.string.settings), onClick);
     }
 }

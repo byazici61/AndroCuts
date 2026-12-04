@@ -17,6 +17,7 @@
     <string name="running">Running: %1$s</string>
     <string name="delete_confirm">Delete \"%1$s\"?</string>
     <string name="delete">Delete</string>
+    <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
 
@@ -29,7 +30,7 @@
     <string name="time_desc">Time %1$s, tap to change</string>
     <string name="days">Days</string>
     <string name="steps">Steps</string>
-    <string name="add_step">+ Add step</string>
+    <string name="add_step">Add step</string>
     <string name="no_steps_yet">No steps yet. Add one below.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
@@ -43,6 +44,22 @@
     <string name="seconds">seconds</string>
     <string name="how_many_seconds">How many seconds?</string>
     <!-- Auto.STEP_CODES ile aynı sırada -->
+    <!-- Adım seçicideki gruplar; StepPicker.GROUPS ile aynı sırada -->
+    <string-array name="step_groups">
+        <item>Wi-Fi</item>
+        <item>Bluetooth</item>
+        <item>Screen</item>
+        <item>Flashlight</item>
+        <item>Sound</item>
+        <item>Do Not Disturb</item>
+        <item>Media control</item>
+        <item>App</item>
+        <item>Open link</item>
+        <item>Show notification</item>
+        <item>Vibrate</item>
+        <item>Wait</item>
+    </string-array>
+
     <string-array name="step_types">
         <item>Turn Wi-Fi on</item>
         <item>Turn Wi-Fi off</item>

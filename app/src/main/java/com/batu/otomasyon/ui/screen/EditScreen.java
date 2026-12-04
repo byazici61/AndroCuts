@@ -44,15 +44,20 @@ public class EditScreen extends Screen {
         LinearLayout bar = new LinearLayout(act);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(0, dp(act, 12), 0, 0);
-        TextView back = text(act, "←", 24, R.color.yazi);
-        back.setGravity(Gravity.CENTER);
-        back.setContentDescription(act.getString(R.string.cancel));
-        back.setOnClickListener(v -> act.onBackPressed());
+        ImageView back = icon(act, R.drawable.ic_arrow_back, R.color.yazi, act.getString(R.string.cancel), v -> act.onBackPressed());
         bar.addView(back, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
         TextView title = text(act, act.getString(src == null ? R.string.new_shortcut : R.string.edit_shortcut), 22, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
         title.setPadding(dp(act, 4), 0, 0, 0);
-        bar.addView(title);
+        bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        alignToCaps(back, title);
+        ImageView run = icon(act, R.drawable.ic_play_arrow, R.color.vurgu, act.getString(R.string.run_now), v -> runNow());
+        // Adım numarası dairesiyle aynı görünüm: 30dp, vurgu renkli simge; zemin sayfa olduğundan daire kart renginde
+        run.setBackground(new android.graphics.drawable.InsetDrawable(shape(act, GradientDrawable.OVAL, R.color.kart, 0), dp(act, 7)));
+        run.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        run.setPadding(dp(act, 13), dp(act, 13), dp(act, 13), dp(act, 13)); // 18dp simge; dokunma alanı 44dp
+        bar.addView(run, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+        alignToCaps(run, title);
         root.addView(bar);
 
         // İsim
@@ -106,6 +111,7 @@ public class EditScreen extends Screen {
         root.addView(stepBox);
         renderSteps();
         TextView addStep = button(act, act.getString(R.string.add_step), false, v -> StepPicker.pick(act, s -> { steps.add(s); renderSteps(); }));
+        withIcon(addStep, R.drawable.ic_add);
         LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
         addLp.topMargin = dp(act, 10);
         root.addView(addStep, addLp);
@@ -154,7 +160,7 @@ public class EditScreen extends Screen {
                     return super.performAccessibilityAction(host, action, args);
                 }
             });
-            TextView handle = text(act, "≡", 20, R.color.soluk);
+            ImageView handle = icon(act, R.drawable.ic_drag_handle, R.color.soluk, null, null);
             handle.setPadding(0, 0, dp(act, 10), 0);
             row.addView(handle);
             TextView num = text(act, String.valueOf(i + 1), 13, R.color.vurgu);
@@ -165,11 +171,8 @@ public class EditScreen extends Screen {
             TextView lbl = text(act, Auto.label(act, steps.get(i)), 16, R.color.yazi);
             lbl.setPadding(dp(act, 12), 0, dp(act, 8), 0);
             row.addView(lbl, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView del = text(act, "✕", 16, R.color.soluk);
-            del.setGravity(Gravity.CENTER);
-            del.setContentDescription(act.getString(R.string.delete_step, Auto.label(act, steps.get(i))));
-            del.setOnClickListener(v -> { steps.remove(idx); renderSteps(); });
-            row.addView(del, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+            row.addView(icon(act, R.drawable.ic_close, R.color.soluk, act.getString(R.string.delete_step, Auto.label(act, steps.get(i))),
+                    v -> { steps.remove(idx); renderSteps(); }), new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
             stepBox.addView(row);
         }
     }
@@ -197,6 +200,13 @@ public class EditScreen extends Screen {
                 return true;
         }
         return true;
+    }
+
+    /** Ekrandaki (kaydedilmemiş olabilir) adımları hemen çalıştırır. */
+    private void runNow() {
+        if (steps.isEmpty()) { toast(act, act.getString(R.string.no_steps_yet)); return; }
+        act.startForegroundService(new android.content.Intent(act, RunService.class).putExtra("steps", new JSONArray(steps).toString()));
+        toast(act, act.getString(R.string.running, name.trim().isEmpty() ? act.getString(R.string.default_name) : name.trim()));
     }
 
     private void save() {

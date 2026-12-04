@@ -8,13 +8,12 @@ import com.batu.otomasyon.R;
 import static com.batu.otomasyon.ui.Ui.*;
 
 /** Yuvarlak, yüzen eylem butonu. */
-public class Fab extends TextView {
-    public Fab(Context c, String symbol, String description, View.OnClickListener onClick) {
+public class Fab extends ImageView {
+    public Fab(Context c, int icon, String description, View.OnClickListener onClick) {
         super(c);
-        setText(symbol);
-        setTextSize(30);
-        setGravity(Gravity.CENTER);
-        setTextColor(c.getColor(R.color.vurguUzeri));
+        setImageResource(icon);
+        setImageTintList(android.content.res.ColorStateList.valueOf(c.getColor(R.color.vurguUzeri)));
+        setScaleType(ScaleType.CENTER);
         setBackground(shape(c, GradientDrawable.OVAL, R.color.vurgu, 0));
         setElevation(dp(c, 6));
         setContentDescription(description);

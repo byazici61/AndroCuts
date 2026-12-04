@@ -39,7 +39,8 @@ public class SettingsTest {
         assertFalse(act().isFinishing());
 
         click(byDesc(page(), "Ayarlar"));
-        click(byText(drawer(), "✕"));
+        for (View v : all(drawer(), android.widget.ImageView.class)) // ✕ simgesi (perdenin de açıklaması "Kapat")
+            if ("Kapat".contentEquals(v.getContentDescription())) { click(v); break; }
         assertFalse(drawer().isOpen());
 
         click(byDesc(page(), "Ayarlar"));

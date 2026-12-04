@@ -27,7 +27,9 @@ public class HomeScreen extends Screen {
         TextView title = text(act, act.getString(R.string.app_name), 26, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        header.addView(SettingsDrawer.gearButton(act, v -> settings.open(true)), new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
+        ImageView gear = SettingsDrawer.gearButton(act, v -> settings.open(true));
+        alignToCaps(gear, title);
+        header.addView(gear, new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
         root.addView(header);
         banner = new PermissionBanner(act);
         root.addView(banner);
@@ -38,7 +40,7 @@ public class HomeScreen extends Screen {
 
         FrameLayout frame = new FrameLayout(act);
         frame.addView(sv);
-        frame.addView(new Fab(act, "+", act.getString(R.string.new_shortcut), v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
+        frame.addView(new Fab(act, R.drawable.ic_add, act.getString(R.string.new_shortcut), v -> act.open(new EditScreen(act, null))), Fab.bottomEnd(act));
         frame.addView(settings, new FrameLayout.LayoutParams(-1, -1)); // en üstte: açılınca her şeyin üstünü örter
         return frame;
     }

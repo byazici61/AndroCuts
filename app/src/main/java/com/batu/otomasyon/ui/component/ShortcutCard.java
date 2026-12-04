@@ -11,7 +11,7 @@ import java.util.Locale;
 import org.json.JSONObject;
 import static com.batu.otomasyon.ui.Ui.*;
 
-/** Tek kestirme kartı: saat, ad, günler, adımlar, ▶ çalıştır, aç/kapa anahtarı. Dokun: düzenle, uzun bas: sil. */
+/** Tek kestirme kartı: saat, ad, günler, adımlar, aç/kapa anahtarı. Dokun: düzenle, uzun bas: sil. */
 public class ShortcutCard extends LinearLayout {
     public ShortcutCard(Context c, JSONObject o, Runnable onChanged, OnClickListener onEdit) {
         super(c);
@@ -31,18 +31,6 @@ public class ShortcutCard extends LinearLayout {
         st.setPadding(0, dp(c, 4), 0, 0);
         texts.addView(st);
         addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-
-        TextView run = text(c, "▶", 16, R.color.vurgu);
-        run.setGravity(Gravity.CENTER);
-        run.setBackground(shape(c, GradientDrawable.OVAL, R.color.bg, 0));
-        run.setContentDescription(c.getString(R.string.run_now));
-        LinearLayout.LayoutParams runLp = new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44));
-        runLp.setMarginEnd(dp(c, 8));
-        run.setOnClickListener(v -> {
-            c.startForegroundService(new Intent(c, RunService.class).putExtra("id", id));
-            toast(c, c.getString(R.string.running, o.optString("name")));
-        });
-        addView(run, runLp);
 
         Switch sw = new Switch(c);
         sw.setChecked(o.optBoolean("enabled"));

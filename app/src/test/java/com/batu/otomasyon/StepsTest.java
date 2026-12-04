@@ -92,6 +92,15 @@ public class StepsTest {
         assertTrue(app.getSystemService(WifiManager.class).isWifiEnabled());
     }
 
+    @Test public void runServiceRunsGivenStepsInsteadOfSaved() throws Exception {
+        RunService s = org.robolectric.Robolectric.buildService(RunService.class).create().get();
+        WifiManager wm = s.getSystemService(WifiManager.class); // servis kendi (dil/tema sarmalı) bağlamını kullanır
+        wm.setWifiEnabled(true);
+        s.onStartCommand(new android.content.Intent().putExtra("steps", "[\"WIFI_OFF\"]"), 0, 1);
+        for (int i = 0; i < 50 && wm.isWifiEnabled(); i++) Thread.sleep(20); // servis ayrı iş parçacığında çalışır
+        assertFalse(wm.isWifiEnabled());
+    }
+
     @Test public void bluetoothOnOff() throws Exception {
         android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
         Auto.step(app, "BT_ON");

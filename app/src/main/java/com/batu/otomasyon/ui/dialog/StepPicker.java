@@ -4,36 +4,71 @@ import android.app.AlertDialog;
 import android.content.*;
 import android.content.pm.ResolveInfo;
 import android.text.InputType;
-import android.widget.EditText;
+import android.view.*;
+import android.widget.*;
+import com.batu.otomasyon.ui.Ui;
 import com.batu.otomasyon.Auto;
 import com.batu.otomasyon.R;
 import java.util.*;
 
-/** Adım türü (gerekirse uygulama / saniye) seçtirip adım kodunu döner. Yeni adım türü: Auto.STEP_CODES + strings.xml step_types (tüm dillerde) + Auto.step/label. */
+/** Adım türü (gerekirse uygulama / saniye) seçtirip adım kodunu döner. Yeni adım türü: Auto.STEP_CODES + strings.xml step_types (tüm dillerde) + bir GROUPS grubu + Auto.step/label. */
 public final class StepPicker {
     private StepPicker() {}
 
     public interface Picked { void on(String step); }
 
+    /** Seçicideki gruplar; R.array.step_groups ile aynı sırada. Birden çok kodlu grup seçilince alt seçenek (step_types metniyle) sorulur. */
+    public static final String[][] GROUPS = {
+            {"WIFI_ON", "WIFI_OFF"}, {"BT_ON", "BT_OFF"}, {"SCREEN_ON", "SCREEN_OFF", "BRIGHTNESS", "TIMEOUT"},
+            {"FLASH_ON", "FLASH_OFF"}, {"RINGER", "VOLUME"}, {"DND_ON", "DND_OFF"}, {"MEDIA"}, {"OPEN", "CLOSE"},
+            {"URL"}, {"NOTIFY"}, {"VIBRATE"}, {"WAIT"}};
+
     public static void pick(Context c, Picked cb) {
-        new AlertDialog.Builder(c).setTitle(R.string.pick_step).setItems(R.array.step_types, (d, i) -> {
-            String code = Auto.STEP_CODES[i];
-            String title = c.getResources().getStringArray(R.array.step_types)[i];
-            switch (code) {
-                case "OPEN": case "CLOSE": pickApp(c, pkg -> cb.on(code + ":" + pkg)); break;
-                case "WAIT": case "VIBRATE": case "TIMEOUT":
-                    askNumber(c, R.string.how_many_seconds, R.string.seconds, 1, 86400, n -> cb.on(code + ":" + n)); break;
-                case "BRIGHTNESS": askNumber(c, R.string.ask_percent, R.string.percent_hint, 0, 100, n -> cb.on(code + ":" + n)); break;
-                case "RINGER": choose(c, title, R.array.ringer_modes, Auto.RINGER_CODES, m -> cb.on(code + ":" + m)); break;
-                case "MEDIA": choose(c, title, R.array.media_actions, Auto.MEDIA_CODES, m -> cb.on(code + ":" + m)); break;
-                case "VOLUME": choose(c, title, R.array.volume_streams, Auto.VOLUME_STREAMS,
-                        st -> askNumber(c, R.string.ask_percent, R.string.percent_hint, 0, 100, n -> cb.on(code + ":" + st + ":" + n))); break;
-                case "URL": askText(c, R.string.ask_url, InputType.TYPE_TEXT_VARIATION_URI,
-                        t -> cb.on(code + ":" + (t.contains("://") ? t : "https://" + t))); break;
-                case "NOTIFY": askText(c, R.string.ask_notify, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, t -> cb.on(code + ":" + t)); break;
-                default: cb.on(code);
-            }
+        String[] groups = c.getResources().getStringArray(R.array.step_groups);
+        new AlertDialog.Builder(c).setTitle(R.string.pick_step).setItems(groups, (d, g) -> {
+            String[] codes = GROUPS[g];
+            if (codes.length == 1) { pickCode(c, codes[0], cb); return; }
+            String[] types = c.getResources().getStringArray(R.array.step_types);
+            String[] names = new String[codes.length];
+            for (int i = 0; i < codes.length; i++) names[i] = types[Arrays.asList(Auto.STEP_CODES).indexOf(codes[i])];
+            AlertDialog[] sub = new AlertDialog[1];
+            sub[0] = new AlertDialog.Builder(c).setCustomTitle(backTitle(c, groups[g], () -> { sub[0].dismiss(); pick(c, cb); }))
+                    .setItems(names, (d2, i) -> pickCode(c, codes[i], cb)).show();
         }).show();
+    }
+
+    /** Solunda grup listesine dönen ← olan pencere başlığı. */
+    static View backTitle(Context c, String title, Runnable onBack) {
+        LinearLayout bar = new LinearLayout(c);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(Ui.dp(c, 7), Ui.dp(c, 12), Ui.dp(c, 24), 0); // okun ucu liste metinleriyle (24dp) hizalı
+        ImageView back = Ui.icon(c, R.drawable.ic_arrow_back, R.color.yazi, c.getString(R.string.back), v -> onBack.run());
+        back.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        back.setPadding(Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14)); // 48dp dokunma alanında 20dp ok
+        bar.addView(back, new LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48)));
+        TextView t = Ui.text(c, title, 20, R.color.yazi);
+        bar.addView(t);
+        Ui.alignToCaps(back, t);
+        return bar;
+    }
+
+    /** Seçilen koda göre gereken parametreyi sorup adımı döner. */
+    static void pickCode(Context c, String code, Picked cb) {
+        String title = c.getResources().getStringArray(R.array.step_types)[Arrays.asList(Auto.STEP_CODES).indexOf(code)];
+        switch (code) {
+            case "OPEN": case "CLOSE": pickApp(c, pkg -> cb.on(code + ":" + pkg)); break;
+            case "WAIT": case "VIBRATE": case "TIMEOUT":
+                askNumber(c, R.string.how_many_seconds, R.string.seconds, 1, 86400, n -> cb.on(code + ":" + n)); break;
+            case "BRIGHTNESS": askNumber(c, R.string.ask_percent, R.string.percent_hint, 0, 100, n -> cb.on(code + ":" + n)); break;
+            case "RINGER": choose(c, title, R.array.ringer_modes, Auto.RINGER_CODES, m -> cb.on(code + ":" + m)); break;
+            case "MEDIA": choose(c, title, R.array.media_actions, Auto.MEDIA_CODES, m -> cb.on(code + ":" + m)); break;
+            case "VOLUME": choose(c, title, R.array.volume_streams, Auto.VOLUME_STREAMS,
+                    st -> askNumber(c, R.string.ask_percent, R.string.percent_hint, 0, 100, n -> cb.on(code + ":" + st + ":" + n))); break;
+            case "URL": askText(c, R.string.ask_url, InputType.TYPE_TEXT_VARIATION_URI,
+                    t -> cb.on(code + ":" + (t.contains("://") ? t : "https://" + t))); break;
+            case "NOTIFY": askText(c, R.string.ask_notify, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, t -> cb.on(code + ":" + t)); break;
+            default: cb.on(code);
+        }
     }
 
     interface Num { void on(long n); }
