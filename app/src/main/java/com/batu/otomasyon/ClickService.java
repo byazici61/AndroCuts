@@ -25,6 +25,30 @@ public class ClickService extends AccessibilityService {
         return ok;
     }
 
+    /** "Son uygulamalar"ı açıp "Tümünü kapat / Clear all" butonuna basar. Buton görünmüyorsa listeyi kaydırarak arar. */
+    boolean clearRecents() throws InterruptedException {
+        performGlobalAction(GLOBAL_ACTION_RECENTS);
+        Thread.sleep(1000);
+        // Samsung: "Tümünü kapat" / "Close all"; Pixel: "Tümünü temizle" / "Clear all" (Pixel'de listenin en ucunda)
+        String[] texts = {"Tümünü kapat", "Tümünü temizle", "Close all", "Clear all"};
+        for (int i = 0; i < 12; i++) {
+            if (click(500, texts)) return true;
+            AccessibilityNodeInfo list = scrollable(getRootInActiveWindow());
+            if (list == null) break;
+            list.performAction(i < 6 ? AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD : AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
+            Thread.sleep(400);
+        }
+        performGlobalAction(GLOBAL_ACTION_HOME); // liste boşsa ya da buton yoksa
+        return false;
+    }
+
+    private static AccessibilityNodeInfo scrollable(AccessibilityNodeInfo n) {
+        if (n == null) return null;
+        if (n.isScrollable()) return n;
+        for (int i = 0; i < n.getChildCount(); i++) { AccessibilityNodeInfo f = scrollable(n.getChild(i)); if (f != null) return f; }
+        return null;
+    }
+
     private boolean click(long timeoutMs, String... texts) throws InterruptedException {
         long end = System.currentTimeMillis() + timeoutMs;
         while (System.currentTimeMillis() < end) {

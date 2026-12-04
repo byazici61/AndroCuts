@@ -20,7 +20,7 @@ public final class StepPicker {
     /** Seçicideki gruplar; R.array.step_groups ile aynı sırada. Birden çok kodlu grup seçilince alt seçenek (step_types metniyle) sorulur. */
     public static final String[][] GROUPS = {
             {"WIFI_ON", "WIFI_OFF"}, {"BT_ON", "BT_OFF"}, {"SCREEN_ON", "SCREEN_OFF", "BRIGHTNESS", "TIMEOUT"},
-            {"FLASH_ON", "FLASH_OFF"}, {"RINGER", "VOLUME"}, {"DND_ON", "DND_OFF"}, {"MEDIA"}, {"OPEN", "CLOSE"},
+            {"FLASH_ON", "FLASH_OFF"}, {"RINGER", "VOLUME"}, {"DND_ON", "DND_OFF"}, {"MEDIA"}, {"OPEN", "CLOSE", "CLOSE_ALL"},
             {"URL"}, {"NOTIFY"}, {"VIBRATE"}, {"WAIT"}};
 
     public static void pick(Context c, Picked cb) {

@@ -75,6 +75,22 @@ public class StepsTest {
         assertEquals("package:com.ornek", i.getDataString());
     }
 
+    @Test public void closeAllOpensRecentsAndFallsBackWhenNoButton() throws Exception {
+        ClickService cs = Robolectric.setupService(ClickService.class);
+        ClickService.instance = cs;
+        installLauncherApp("com.ornek", "Örnek");
+        Auto.step(app, "CLOSE_ALL"); // test ortamında son uygulamalar ekranı yok: buton bulunamaz, eve dönüp yedek yola geçer
+        assertEquals(java.util.Arrays.asList(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS,
+                android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), shadowOf(cs).getGlobalActionsPerformed());
+    }
+
+    @Test public void closeAllWithoutAccessibilityDoesNotCrash() throws Exception {
+        installLauncherApp("com.ornek", "Örnek");
+        Auto.step(app, "CLOSE_ALL"); // yalnızca arka plan işlemlerini öldürür
+        assertNull(shadowOf(app).getNextStartedActivity());
+        assertEquals("Tüm uygulamaları kapat", Auto.label(app, "CLOSE_ALL"));
+    }
+
     @Test public void waitSleeps() throws Exception {
         long t = System.currentTimeMillis();
         Auto.step(app, "WAIT:1");

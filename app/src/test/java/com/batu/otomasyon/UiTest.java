@@ -203,7 +203,7 @@ public class UiTest {
         click(byDesc(page(), "Yeni kestirme"));
         assertNotNull(byText(page(), "Henüz adım yok. Aşağıdan ekle."));
         String[] simple = {"Wi-Fi aç", "Wi-Fi kapat", "Bluetooth aç", "Bluetooth kapat", "Ekranı aç", "Ekranı kapat",
-                "Feneri aç", "Feneri kapat", "Rahatsız Etmeyin aç", "Rahatsız Etmeyin kapat"};
+                "Feneri aç", "Feneri kapat", "Rahatsız Etmeyin aç", "Rahatsız Etmeyin kapat", "Tüm uygulamaları kapat"};
         for (String s : simple) { pickStep(s); assertNotNull(s, byText(page(), s)); }
 
         pickStep("Uygulama aç"); pickItem("Örnek");
@@ -232,7 +232,7 @@ public class UiTest {
         click(byText(page(), "Kaydet"));
         JSONArray expected = new JSONArray();
         for (String c : new String[]{"WIFI_ON", "WIFI_OFF", "BT_ON", "BT_OFF", "SCREEN_ON", "SCREEN_OFF", "FLASH_ON", "FLASH_OFF",
-                "DND_ON", "DND_OFF", "OPEN:com.ornek", "CLOSE:com.ornek", "WAIT:5", "VIBRATE:2", "TIMEOUT:30", "BRIGHTNESS:100",
+                "DND_ON", "DND_OFF", "CLOSE_ALL", "OPEN:com.ornek", "CLOSE:com.ornek", "WAIT:5", "VIBRATE:2", "TIMEOUT:30", "BRIGHTNESS:100",
                 "RINGER:SILENT", "VOLUME:MEDIA:40", "MEDIA:NEXT", "URL:https://teams.microsoft.com", "NOTIFY:Mesai bitti"}) expected.put(c);
         assertEquals(expected.toString(), Auto.find(act, 3).optJSONArray("steps").toString());
     }
@@ -303,7 +303,7 @@ public class UiTest {
         // uygulama seçici → Uygulama alt listesi
         pickItem("Uygulama"); pickItem("Uygulama aç");
         assertTrue(Arrays.asList(shadowOf(top()).getItems()).contains("Örnek"));
-        back(); assertItems("Uygulama aç", "Uygulama kapat");
+        back(); assertItems("Uygulama aç", "Uygulama kapat", "Tüm uygulamaları kapat");
         pickItem("Uygulama kapat"); pickItem("Örnek"); // ileri yol hâlâ çalışıyor
         assertNotNull(byText(page(), "Örnek kapat"));
     }

@@ -23,7 +23,7 @@ public class Auto {
     /** Adım seçicideki sıra; R.array.step_types ile aynı sırada olmalı. */
     public static final String[] STEP_CODES = {"WIFI_ON", "WIFI_OFF", "BT_ON", "BT_OFF", "SCREEN_ON", "SCREEN_OFF",
             "BRIGHTNESS", "TIMEOUT", "FLASH_ON", "FLASH_OFF", "RINGER", "VOLUME", "DND_ON", "DND_OFF", "MEDIA",
-            "OPEN", "CLOSE", "URL", "NOTIFY", "VIBRATE", "WAIT"};
+            "OPEN", "CLOSE", "CLOSE_ALL", "URL", "NOTIFY", "VIBRATE", "WAIT"};
     /** Seçenekli adımların parametreleri; aynı sırada R.array.ringer_modes / volume_streams / media_actions. */
     public static final String[] RINGER_CODES = {"NORMAL", "VIBRATE", "SILENT"};
     public static final String[] VOLUME_STREAMS = {"MEDIA", "RING", "ALARM"};
@@ -165,6 +165,20 @@ public class Auto {
                 Thread.sleep(1500);
                 c.getSystemService(ActivityManager.class).killBackgroundProcesses(p[1]);
                 break;
+            case "CLOSE_ALL": {
+                ClickService cs2 = ClickService.instance;
+                if (cs2 != null) {
+                    if (!c.getSystemService(PowerManager.class).isInteractive()) { step(c, "SCREEN_ON"); Thread.sleep(2000); }
+                    if (cs2.clearRecents()) break;
+                    Log.w("AndroCuts", "Son uygulamalarda 'Tümünü kapat' bulunamadı; arka plan işlemleri öldürülüyor");
+                }
+                // Yedek yol: kartlar listede kalır ama arka plandaki işlemler kapanır.
+                ActivityManager am = c.getSystemService(ActivityManager.class);
+                for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentActivities(
+                        new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0))
+                    if (!r.activityInfo.packageName.equals(c.getPackageName())) am.killBackgroundProcesses(r.activityInfo.packageName);
+                break;
+            }
             case "WAIT":
                 Thread.sleep(Long.parseLong(p[1]) * 1000);
                 break;

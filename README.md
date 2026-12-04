@@ -15,6 +15,7 @@ Mağazada yayınlanmıyor; USB ile bağlı telefona ADB üzerinden kurulup gerek
   - Zil modu (normal / titreşim / sessiz), ses seviyesi (medya / zil / alarm, %), Rahatsız Etmeyin aç / kapat
   - Medya kontrolü (çal/duraklat, sonraki, önceki): o an çalan uygulamaya gider
   - Herhangi bir uygulamayı aç / kapat (zorla durdur)
+  - Tüm uygulamaları kapat: "Son uygulamalar"daki Tümünü kapat / Clear all butonuna basar; bulunamazsa arka plan işlemlerini öldürür
   - Bağlantı aç (ör. Teams toplantı linki; `https://` yazılmazsa eklenir)
   - Bildirim göster (hatırlatma), titret (sn)
   - N saniye bekle
