@@ -91,7 +91,7 @@ app/src/main/java/com/batu/otomasyon/
     Screen.java       Sayfa taban sınıfı: build(), onResume(), onBack(), onSave()/onRestore()
     screen/           Sayfalar — HomeScreen: kestirme listesi, EditScreen: ekleme/düzenleme formu
     component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, DayPicker, SettingsDrawer, OptionGroup, SwipeToDelete
-    dialog/           Pencereler — StepPicker (adım/uygulama seçimi)
+    dialog/           Pencereler — StepPicker (adım/uygulama seçimi), TimeSheet (alttan açılan çarklı saat seçici)
   Perms.java          Özel izinler: durum, hangi adımın hangi izni istediği, isteme
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma

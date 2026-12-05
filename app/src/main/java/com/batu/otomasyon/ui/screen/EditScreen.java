@@ -1,6 +1,5 @@
 package com.batu.otomasyon.ui.screen;
 
-import android.app.TimePickerDialog;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -13,6 +12,7 @@ import com.batu.otomasyon.*;
 import com.batu.otomasyon.ui.Screen;
 import com.batu.otomasyon.ui.component.DayPicker;
 import com.batu.otomasyon.ui.dialog.StepPicker;
+import com.batu.otomasyon.ui.dialog.TimeSheet;
 import java.util.*;
 import org.json.*;
 import static com.batu.otomasyon.ui.Ui.*;
@@ -90,11 +90,11 @@ public class EditScreen extends Screen {
         timeCard.addView(time);
         timeCard.addView(text(act, act.getString(R.string.tap_to_change), 13, R.color.soluk));
         timeCard.setContentDescription(act.getString(R.string.time_desc, hm()));
-        timeCard.setOnClickListener(v -> new TimePickerDialog(act, (tp, hh, mm) -> {
+        timeCard.setOnClickListener(v -> new TimeSheet(act, h, m, (hh, mm) -> {
             h = hh; m = mm;
             time.setText(hm());
             timeCard.setContentDescription(act.getString(R.string.time_desc, hm()));
-        }, h, m, true).show());
+        }).show());
         root.addView(timeCard);
 
         // Günler

@@ -42,6 +42,8 @@
     <string name="name_hint">Örn. Mesai başı</string>
     <string name="time">Saat</string>
     <string name="tap_to_change">Değiştirmek için dokun</string>
+    <string name="hour">Saat</string>
+    <string name="minute">Dakika</string>
     <string name="time_desc">Saat %1$s, değiştirmek için dokun</string>
     <string name="days">Günler</string>
     <string name="steps">Adımlar</string>

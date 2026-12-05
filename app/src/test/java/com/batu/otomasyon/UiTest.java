@@ -222,9 +222,16 @@ public class UiTest {
         all(page(), EditText.class).get(0).setText("Sabah");
 
         click(byText(page(), "Değiştirmek için dokun").getParent());
-        TimePickerDialog tp = (TimePickerDialog) ShadowDialog.getLatestDialog();
-        tp.updateTime(7, 45);
-        click(tp.getButton(DialogInterface.BUTTON_POSITIVE));
+        com.batu.otomasyon.ui.dialog.TimeSheet tp = (com.batu.otomasyon.ui.dialog.TimeSheet) ShadowDialog.getLatestDialog();
+        assertEquals(9, tp.hours.getValue()); // mevcut saatle açılır
+        tp.hours.setValue(7); tp.minutes.setValue(45);
+        click(byText(tp.getWindow().getDecorView(), "Vazgeç")); // vazgeçince değişmez
+        assertNotNull(byText(page(), "09:00"));
+        click(byText(page(), "Değiştirmek için dokun").getParent());
+        tp = (com.batu.otomasyon.ui.dialog.TimeSheet) ShadowDialog.getLatestDialog();
+        tp.hours.setValue(7); tp.minutes.setValue(45);
+        click(byText(tp.getWindow().getDecorView(), "Tamam"));
+        assertFalse(tp.isShowing());
         assertNotNull(byText(page(), "07:45"));
 
         click(byText(page(), "Cmt"));

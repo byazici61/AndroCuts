@@ -45,6 +45,8 @@
     <string name="name_hint">e.g. Work start</string>
     <string name="time">Time</string>
     <string name="tap_to_change">Tap to change</string>
+    <string name="hour">Hour</string>
+    <string name="minute">Minute</string>
     <string name="time_desc">Time %1$s, tap to change</string>
     <string name="days">Days</string>
     <string name="steps">Steps</string>
