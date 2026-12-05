@@ -5,7 +5,7 @@
 # İzinleri uygulama, adım eklenirken kendisi ister.
 set -e
 cd "$(dirname "$0")"
-P=com.batu.otomasyon
+P=com.batu.androcuts
 
 # Güncellemeden sonra Android erişilebilirlik servisini birkaç saniye içinde yeniden bağlar;
 # uygulama ondan önce açılırsa izin uyarısı yanlışlıkla görünür.

@@ -3,13 +3,6 @@
     <string name="access_desc">Kestirmelerin uygulamaları zorla durdurabilmesi için.</string>
     <string name="notif_running">Kestirme çalışıyor</string>
 
-    <string name="perm_admin">✗ Ekran kapatma izni yok</string>
-    <string name="perm_overlay">✗ Arka plandan uygulama açma izni yok</string>
-    <string name="perm_battery">✗ Pil kısıtlaması açık</string>
-    <string name="perm_access">✗ Uygulama kapatma (erişilebilirlik) kapalı</string>
-    <string name="perm_dnd">✗ Rahatsız Etmeyin erişimi yok (zil modu, Rahatsız Etmeyin)</string>
-    <string name="perm_settings">✗ Sistem ayarlarını değiştirme izni yok (parlaklık, ekran zaman aşımı)</string>
-    <string name="perm_notify">✗ Bildirimler kapalı</string>
     <string name="perm_needed">İzin gerekli</string>
     <string name="perm_needed_msg">Bu adımın çalışması için şu izin gerekli: %1$s.</string>
     <string name="perm_access_hint">Açılan listede AndroCuts\'ı bulup aç. Seçenek kilitliyse önce Ayarlar → Uygulamalar → AndroCuts → ⋮ → Kısıtlanmış ayarlara izin ver.</string>
@@ -27,7 +20,6 @@
         <item>Uygulama kapatma (erişilebilirlik)</item>
         <item>Bildirimler</item>
     </string-array>
-    <string name="perm_fix">Dokunarak izin ver.</string>
     <string name="new_shortcut">Yeni kestirme</string>
     <string name="run_now">Şimdi çalıştır</string>
     <string name="running">Çalıştırılıyor: %1$s</string>

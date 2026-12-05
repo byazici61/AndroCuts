@@ -5,13 +5,6 @@
     <string name="notif_running">Shortcut running</string>
 
     <!-- Ana sayfa -->
-    <string name="perm_admin">✗ No permission to turn the screen off</string>
-    <string name="perm_overlay">✗ No permission to open apps from the background</string>
-    <string name="perm_battery">✗ Battery restriction is on</string>
-    <string name="perm_access">✗ App closing (accessibility) is off</string>
-    <string name="perm_dnd">✗ No Do Not Disturb access (ringer mode, Do Not Disturb)</string>
-    <string name="perm_settings">✗ No permission to change system settings (brightness, screen timeout)</string>
-    <string name="perm_notify">✗ Notifications are off</string>
     <string name="perm_needed">Permission needed</string>
     <string name="perm_needed_msg">This step needs the following permission: %1$s.</string>
     <string name="perm_access_hint">Find AndroCuts in the list that opens and turn it on. If it is greyed out, first go to Settings → Apps → AndroCuts → ⋮ → Allow restricted settings.</string>
@@ -29,7 +22,6 @@
         <item>Close apps (accessibility)</item>
         <item>Notifications</item>
     </string-array>
-    <string name="perm_fix">Tap to grant.</string>
     <string name="new_shortcut">New shortcut</string>
     <string name="run_now">Run now</string>
     <string name="running">Running: %1$s</string>

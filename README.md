@@ -47,7 +47,7 @@ Uygulamayı derler, bağlı telefona kurar ve açar. İzinler betikle verilmez: 
 | `WRITE_SETTINGS` | Parlaklık, ekran zaman aşımı |
 | Bildirimler | Bildirim göster |
 
-Kayıtlı bir kestirmenin ihtiyacı olan izin sonradan kapanırsa ana ekranda uyarı çıkar; uyarıya dokununca istenir.
+İzinlerin durumu Ayarlar panelindeki İzinler bölümünde görünür; eksik olana dokununca istenir.
 
 ### Geliştirirken hızlı güncelleme
 
@@ -76,13 +76,13 @@ Kod değişikliklerini telefona yansıtmak için:
 
 - Telefonda PIN/desen kilidi varsa ekran açılır ama uygulamalar kilidin arkasında kalır, uygulama kapatma da çalışmaz.
 - Mobil veri root olmadan açılıp kapatılamıyor; bu yüzden adım olarak yok.
-- Uygulama Ayarlar'dan zorla durdurulursa Android erişilebilirlik servisini de kapatır; ana ekrandaki uyarıya dokunup yeniden açılır.
+- Uygulama Ayarlar'dan zorla durdurulursa Android erişilebilirlik servisini de kapatır; Ayarlar → İzinler'den dokunup yeniden açılır.
 - "Durmaya zorla" düğmesi metinle bulunuyor (Samsung Türkçe/İngilizce arayüze göre); farklı bir arayüzde metin değişirse `ClickService` güncellenmeli.
 
 ## Proje yapısı
 
 ```
-app/src/main/java/com/batu/otomasyon/
+app/src/main/java/com/batu/androcuts/
   MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu), dil/tema uygulanması
   AppPrefs.java       Dil ve tema tercihleri; wrap() ile Activity/Service'e uygulanır
   Auto.java           Saklama (load/save/add/update), zamanlama (next), adımlar, metin biçimleri
@@ -90,7 +90,7 @@ app/src/main/java/com/batu/otomasyon/
     Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, label, card, button, toast)
     Screen.java       Sayfa taban sınıfı: build(), onResume(), onBack(), onSave()/onRestore()
     screen/           Sayfalar — HomeScreen: kestirme listesi, EditScreen: ekleme/düzenleme formu
-    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, SettingsDrawer, OptionGroup, SwipeToDelete
+    component/        Tekrar kullanılan görünümler — ShortcutCard, Fab, SettingsDrawer, OptionGroup, SwipeToDelete
     dialog/           Pencereler — StepPicker (adım/uygulama seçimi), Sheet (alttan açılan panel tabanı), TimeSheet (çarklı saat seçici), DaySheet (onay kutulu gün seçici)
   Perms.java          Özel izinler: durum, hangi adımın hangi izni istediği, isteme
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi

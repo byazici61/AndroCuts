@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.batu.otomasyon'
+    namespace 'com.batu.androcuts'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.batu.otomasyon'
+        applicationId 'com.batu.androcuts'
         minSdk 28
         // targetSdk 28 bilerek: Android 10+ hedefleyen uygulamalar Wi-Fi'yi açıp kapatamıyor.
         targetSdk 28
