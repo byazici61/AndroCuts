@@ -20,7 +20,7 @@ Uygulama boş gelir; örnek kullanım: hafta içi 09:00'da Wi-Fi'yi aç → ekra
   - Bildirim göster (hatırlatma), titret (sn)
   - N saniye bekle
 - Kaydet ve ▶, isim ve en az bir adım girilene kadar pasif. Düzenleme sayfasının başlığındaki ▶ ekrandaki adımları (kaydedilmemiş olsalar da) hemen çalıştırır; ana ekrandaki anahtarla kestirme açılıp kapatılır.
-- Karta dokununca düzenleme sayfası açılır (isim, büyük saat, gün çipleri, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır). Kart sola kaydırılınca çıkan çöp kutusuyla ya da uzun basarak, onaydan sonra silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
+- Karta dokununca düzenleme sayfası açılır (isim, saat ve günler alttan açılan seçicilerle, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır). Kart sola kaydırılınca çıkan çöp kutusuyla ya da uzun basarak, onaydan sonra silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
 - Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:
   - **Dil:** Sistem (Türkçe cihazda Türkçe, diğer dillerde İngilizce), Türkçe, English
@@ -90,8 +90,8 @@ app/src/main/java/com/batu/otomasyon/
     Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, label, card, button, toast)
     Screen.java       Sayfa taban sınıfı: build(), onResume(), onBack(), onSave()/onRestore()
     screen/           Sayfalar — HomeScreen: kestirme listesi, EditScreen: ekleme/düzenleme formu
-    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, DayPicker, SettingsDrawer, OptionGroup, SwipeToDelete
-    dialog/           Pencereler — StepPicker (adım/uygulama seçimi), TimeSheet (alttan açılan çarklı saat seçici)
+    component/        Tekrar kullanılan görünümler — ShortcutCard, PermissionBanner, Fab, SettingsDrawer, OptionGroup, SwipeToDelete
+    dialog/           Pencereler — StepPicker (adım/uygulama seçimi), Sheet (alttan açılan panel tabanı), TimeSheet (çarklı saat seçici), DaySheet (onay kutulu gün seçici)
   Perms.java          Özel izinler: durum, hangi adımın hangi izni istediği, isteme
   RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma

@@ -125,6 +125,11 @@
     <string-array name="day_short">
         <item>Pzt</item><item>Sal</item><item>Çar</item><item>Per</item><item>Cum</item><item>Cmt</item><item>Paz</item>
     </string-array>
+    <string-array name="day_long">
+        <item>Pazartesi</item><item>Salı</item><item>Çarşamba</item><item>Perşembe</item><item>Cuma</item><item>Cumartesi</item><item>Pazar</item>
+    </string-array>
+    <string name="days_weekend">Hafta sonu</string>
+    <string name="days_desc">Günler: %1$s, değiştirmek için dokun</string>
     <string name="days_every">Her gün</string>
     <string name="days_weekdays">Hafta içi</string>
     <string name="days_none">Gün seçilmedi (çalışmaz)</string>

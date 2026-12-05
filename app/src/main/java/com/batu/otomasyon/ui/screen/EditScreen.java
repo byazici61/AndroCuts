@@ -10,8 +10,8 @@ import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.widget.*;
 import com.batu.otomasyon.*;
 import com.batu.otomasyon.ui.Screen;
-import com.batu.otomasyon.ui.component.DayPicker;
 import com.batu.otomasyon.ui.dialog.StepPicker;
+import com.batu.otomasyon.ui.dialog.DaySheet;
 import com.batu.otomasyon.ui.dialog.TimeSheet;
 import java.util.*;
 import org.json.*;
@@ -100,10 +100,16 @@ public class EditScreen extends Screen {
         // Günler
         root.addView(label(act, act.getString(R.string.days)));
         LinearLayout dayCard = card(act);
-        TextView daySummary = text(act, Auto.days(act, days), 14, R.color.soluk);
-        daySummary.setPadding(dp(act, 4), dp(act, 10), 0, 0);
-        dayCard.addView(new DayPicker(act, days, d -> { days = d; daySummary.setText(Auto.days(act, d)); }));
+        TextView daySummary = text(act, Auto.days(act, days), 22, R.color.yazi);
+        daySummary.setTypeface(null, Typeface.BOLD);
         dayCard.addView(daySummary);
+        dayCard.addView(text(act, act.getString(R.string.tap_to_change), 13, R.color.soluk));
+        dayCard.setContentDescription(act.getString(R.string.days_desc, Auto.days(act, days)));
+        dayCard.setOnClickListener(v -> new DaySheet(act, days, d -> {
+            days = d;
+            daySummary.setText(Auto.days(act, d));
+            dayCard.setContentDescription(act.getString(R.string.days_desc, Auto.days(act, d)));
+        }).show());
         root.addView(dayCard);
 
         // Adımlar

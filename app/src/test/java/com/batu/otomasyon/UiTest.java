@@ -234,7 +234,13 @@ public class UiTest {
         assertFalse(tp.isShowing());
         assertNotNull(byText(page(), "07:45"));
 
-        click(byText(page(), "Cmt"));
+        click(byText(page(), "Hafta içi").getParent());
+        com.batu.otomasyon.ui.dialog.DaySheet ds = (com.batu.otomasyon.ui.dialog.DaySheet) ShadowDialog.getLatestDialog();
+        assertTrue(ds.boxes[0].isChecked()); assertFalse(ds.boxes[5].isChecked()); // mevcut günlerle açılır
+        click(ds.boxes[5]); // Cumartesi
+        assertNotNull("özet canlı güncellenir", byText(ds.getWindow().getDecorView(), "Pzt Sal Çar Per Cum Cmt"));
+        assertNotNull("Tamam'a basmadan forma yansımaz", byText(page(), "Hafta içi"));
+        click(byText(ds.getWindow().getDecorView(), "Tamam"));
         assertNotNull(byText(page(), "Pzt Sal Çar Per Cum Cmt"));
 
         // [Wi-Fi aç, Ekranı aç, Teams aç] → Ekranı aç'ı aşağı taşı → [Wi-Fi, Teams, Ekran]

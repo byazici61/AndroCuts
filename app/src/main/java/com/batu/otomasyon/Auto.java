@@ -280,6 +280,7 @@ public class Auto {
     public static String days(Context c, int d) {
         if (d == 0b1111111) return c.getString(R.string.days_every);
         if (d == 0b0011111) return c.getString(R.string.days_weekdays);
+        if (d == 0b1100000) return c.getString(R.string.days_weekend);
         if (d == 0) return c.getString(R.string.days_none);
         String[] names = c.getResources().getStringArray(R.array.day_short);
         StringJoiner j = new StringJoiner(" ");

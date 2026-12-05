@@ -50,6 +50,7 @@ public class LocaleTest {
         Application app = RuntimeEnvironment.getApplication();
         assertEquals("Hafta içi", Auto.days(app, 0b0011111));
         assertEquals("Her gün", Auto.days(app, 0b1111111));
+        assertEquals("Hafta sonu", Auto.days(app, 0b1100000));
         assertEquals("Pzt Paz", Auto.days(app, 1 | 1 << 6));
         assertEquals("Gün seçilmedi (çalışmaz)", Auto.days(app, 0));
         assertEquals("İSİM", com.batu.otomasyon.ui.Ui.label(app, app.getString(R.string.name)).getText().toString()); // i → İ

@@ -132,6 +132,11 @@
     <string-array name="day_short">
         <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
     </string-array>
+    <string-array name="day_long">
+        <item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item><item>Friday</item><item>Saturday</item><item>Sunday</item>
+    </string-array>
+    <string name="days_weekend">Weekend</string>
+    <string name="days_desc">Days: %1$s, tap to change</string>
     <string name="days_every">Every day</string>
     <string name="days_weekdays">Weekdays</string>
     <string name="days_none">No days selected (won\'t run)</string>
