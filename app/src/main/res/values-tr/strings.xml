@@ -8,6 +8,7 @@
     <string name="perm_access_hint">Açılan listede AndroCuts\'ı bulup aç. Seçenek kilitliyse önce Ayarlar → Uygulamalar → AndroCuts → ⋮ → Kısıtlanmış ayarlara izin ver.</string>
     <string name="grant">İzin ver</string>
     <string name="later">Sonra</string>
+    <string name="settings_attention">Eksik izin var</string>
     <string name="permissions">İzinler</string>
     <string name="granted">verildi</string>
     <string name="not_granted">verilmedi</string>

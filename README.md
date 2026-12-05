@@ -25,7 +25,7 @@ Uygulama boş gelir; örnek kullanım: hafta içi 09:00'da Wi-Fi'yi aç → ekra
 - Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:
   - **Dil:** Sistem (Türkçe cihazda Türkçe, diğer dillerde İngilizce), Türkçe, English
   - **Tema:** Otomatik (sistemle aynı), Açık, Koyu
-  - **İzinler:** her iznin (erişilebilirlik dahil) verilip verilmediği ✓ / ✗ ile; panel her açılışta yeniden okur, eksik izne dokununca istenir
+  - **İzinler:** her iznin (erişilebilirlik dahil) verilip verilmediği ✓ / ✗ ile; panel her açılışta yeniden okur, eksik izne dokununca istenir. Görülmemiş eksik izin varsa ⚙ üzerinde kırmızı nokta çıkar; panel açılınca kalkar
 
 ## Kurulum
 

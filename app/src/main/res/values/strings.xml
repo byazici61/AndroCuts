@@ -10,6 +10,7 @@
     <string name="perm_access_hint">Find AndroCuts in the list that opens and turn it on. If it is greyed out, first go to Settings → Apps → AndroCuts → ⋮ → Allow restricted settings.</string>
     <string name="grant">Grant</string>
     <string name="later">Later</string>
+    <string name="settings_attention">Some permissions missing</string>
     <string name="permissions">Permissions</string>
     <string name="granted">granted</string>
     <string name="not_granted">not granted</string>

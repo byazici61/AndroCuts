@@ -99,6 +99,7 @@ public class SettingsDrawer extends FrameLayout {
     public void open(boolean animate) {
         open = true;
         renderPerms();
+        Perms.markSeen(getContext()); // liste görüldü: dişlideki nokta kalkar
         setVisibility(VISIBLE);
         if (!animate) { scrim.setAlpha(1); sheet.setTranslationX(0); return; }
         scrim.setAlpha(0);

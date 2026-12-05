@@ -26,6 +26,23 @@ public final class Perms {
         }
     }
 
+    /** Verilmemiş izinler; bit p = izin p. */
+    public static int missing(Context c) {
+        int m = 0;
+        for (int p = 0; p < COUNT; p++) if (!granted(c, p)) m |= 1 << p;
+        return m;
+    }
+
+    /** Kullanıcının Ayarlar → İzinler'de henüz görmediği eksik izin var mı (dişlideki nokta için).
+     *  Sonradan verilen izin "görüldü"den düşer: tekrar kapanırsa nokta yeniden çıkar. */
+    public static boolean unseen(Context c) {
+        int miss = missing(c), seen = Auto.prefs(c).getInt("permsSeen", 0) & miss;
+        Auto.prefs(c).edit().putInt("permsSeen", seen).apply();
+        return (miss & ~seen) != 0;
+    }
+
+    public static void markSeen(Context c) { Auto.prefs(c).edit().putInt("permsSeen", missing(c)).apply(); }
+
     /** Adımın çalışması için gereken izin; gerekmiyorsa -1. */
     public static int forStep(String step) {
         switch (step.split(":", 2)[0]) {

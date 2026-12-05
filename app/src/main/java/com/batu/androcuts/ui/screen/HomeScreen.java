@@ -13,6 +13,8 @@ import static com.batu.androcuts.ui.Ui.*;
 public class HomeScreen extends Screen {
     private LinearLayout list, empty;
     private SettingsDrawer settings;
+    private ImageView gear;
+    private View dot;
 
     public HomeScreen(MainActivity act) { super(act); }
 
@@ -26,9 +28,16 @@ public class HomeScreen extends Screen {
         TextView title = text(act, act.getString(R.string.app_name), 26, R.color.yazi);
         title.setTypeface(null, Typeface.BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        ImageView gear = SettingsDrawer.gearButton(act, v -> settings.open(true));
-        alignToCaps(gear, title);
-        header.addView(gear, new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
+        gear = SettingsDrawer.gearButton(act, v -> { settings.open(true); updateDot(); });
+        FrameLayout gearBox = new FrameLayout(act); // dişli + eksik izin noktası
+        gearBox.addView(gear, new FrameLayout.LayoutParams(-1, -1));
+        dot = new View(act);
+        dot.setBackground(shape(act, android.graphics.drawable.GradientDrawable.OVAL, R.color.tehlike, 0));
+        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(act, 9), dp(act, 9), Gravity.TOP | Gravity.END);
+        dlp.setMargins(0, dp(act, 10), dp(act, 10), 0);
+        gearBox.addView(dot, dlp);
+        alignToCaps(gearBox, title);
+        header.addView(gearBox, new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
         root.addView(header);
         list = vbox(act);
         root.addView(list);
@@ -74,9 +83,17 @@ public class HomeScreen extends Screen {
 
     // Dil/tema seçilince Activity yeniden kurulur; panel açık kalsın ki sonuç hemen görülsün.
     @Override public void onSave(android.os.Bundle out) { out.putBoolean("settingsOpen", settings.isOpen()); }
-    @Override public void onRestore(android.os.Bundle in) { if (in.getBoolean("settingsOpen")) settings.open(false); }
+    @Override public void onRestore(android.os.Bundle in) { if (in.getBoolean("settingsOpen")) { settings.open(false); updateDot(); } }
+
+    private void updateDot() {
+        boolean show = Perms.unseen(act);
+        dot.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (android.os.Build.VERSION.SDK_INT >= 30) // ekran okuyucu: "Ayarlar" + durum
+            gear.setStateDescription(show ? act.getString(R.string.settings_attention) : null);
+    }
 
     @Override public void onResume() {
+        updateDot();
         list.removeAllViews();
         JSONArray a = Auto.load(act);
         empty.setVisibility(a.length() == 0 ? View.VISIBLE : View.GONE);

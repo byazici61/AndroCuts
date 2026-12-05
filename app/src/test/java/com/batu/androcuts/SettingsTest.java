@@ -66,6 +66,28 @@ public class SettingsTest {
         ClickService.instance = null;
     }
 
+    @Test public void gearDotShowsUnseenMissingPermissionsUntilDrawerOpened() {
+        View dot = gearDot();
+        assertEquals("yeni kurulumda eksik izin var", View.VISIBLE, dot.getVisibility());
+        click(byDesc(page(), "Ayarlar"));
+        assertEquals("liste görülünce kalkar", View.GONE, dot.getVisibility());
+        drawer().close(); idle();
+        ctl.pause().resume();
+        assertEquals("görülmüş eksikler için tekrar çıkmaz", View.GONE, gearDot().getVisibility());
+
+        ClickService.instance = Robolectric.setupService(ClickService.class); // erişilebilirlik verildi…
+        ctl.pause().resume();
+        ClickService.instance = null; // …sonra kapandı: yeni bir eksik
+        ctl.pause().resume();
+        assertEquals(View.VISIBLE, gearDot().getVisibility());
+    }
+
+    /** Dişliyle aynı kutudaki nokta. */
+    View gearDot() {
+        android.view.ViewGroup box = (android.view.ViewGroup) byDesc(page(), "Ayarlar").getParent();
+        return box.getChildAt(1);
+    }
+
     @Test public void drawerIsAboveFab() {
         // + butonu yükseltilmiş; panel ondan alçakta kalırsa butonun altında görünür (cihazda yaşandı).
         Fab fab = all(page(), Fab.class).get(0);
