@@ -129,6 +129,29 @@ public class StepsTest {
         assertFalse(wm.isWifiEnabled());
     }
 
+    @Test public void runServiceNotifiesWhenShortcutAsksTo() throws Exception {
+        Auto.save(app, new JSONArray()
+                .put(Auto.make(1, "Sabah", 9, 0, 1, "VIBRATE:1").put("notify", true))
+                .put(Auto.make(2, "Sessiz", 9, 0, 1, "VIBRATE:1")));
+        RunService s = org.robolectric.Robolectric.buildService(RunService.class).create().get();
+        android.app.NotificationManager nm = s.getSystemService(android.app.NotificationManager.class);
+        s.onStartCommand(new android.content.Intent().putExtra("id", 2), 0, 1);
+        Thread.sleep(4500);
+        assertTrue("istemeyen kestirme bildirim göstermez", done(nm).isEmpty());
+        s.onStartCommand(new android.content.Intent().putExtra("id", 1), 0, 2);
+        for (int i = 0; i < 300 && done(nm).isEmpty(); i++) Thread.sleep(20);
+        android.app.Notification n = done(nm).get(0);
+        assertEquals("Kestirme çalıştı", n.extras.getString(android.app.Notification.EXTRA_TITLE));
+        assertEquals("“Sabah” kestirmesi çalıştı.", n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString());
+    }
+
+    /** Çalışıyor (ön plan) bildirimi hariç, "Kestirme çalıştı" bildirimleri. */
+    static java.util.List<android.app.Notification> done(android.app.NotificationManager nm) {
+        java.util.List<android.app.Notification> r = new java.util.ArrayList<>();
+        for (android.app.Notification n : shadowOf(nm).getAllNotifications()) if ("done".equals(n.getChannelId())) r.add(n);
+        return r;
+    }
+
     @Test public void bluetoothOnOff() throws Exception {
         android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
         Auto.step(app, "BT_ON");

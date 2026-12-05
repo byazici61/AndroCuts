@@ -19,6 +19,7 @@ Uygulama boş gelir; örnek kullanım: hafta içi 09:00'da Wi-Fi'yi aç → ekra
   - Bağlantı aç (ör. Teams toplantı linki; `https://` yazılmazsa eklenir)
   - Bildirim göster (hatırlatma), titret (sn)
   - N saniye bekle
+- Formun altında sabit duran "Kestirme çalıştığında bildirim göster" seçiliyse kestirme bitince "Kestirme çalıştı" bildirimi gelir.
 - Kaydet ve ▶, isim ve en az bir adım girilene kadar pasif. Düzenleme sayfasının başlığındaki ▶ ekrandaki adımları (kaydedilmemiş olsalar da) hemen çalıştırır; ana ekrandaki anahtarla kestirme açılıp kapatılır.
 - Karta dokununca düzenleme sayfası açılır (isim, saat ve günler alttan açılan seçicilerle, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır). Kart sola kaydırılınca çıkan çöp kutusuyla ya da uzun basarak, onaydan sonra silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.

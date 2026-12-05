@@ -22,6 +22,7 @@ public class EditScreen extends Screen {
     private final JSONObject src;
     private String name;
     private int h, m, days;
+    private boolean notifyDone; // kestirme bitince bildirim
     private final List<String> steps = new ArrayList<>();
     private LinearLayout stepBox;
     private View saveBtn, runBtn; // isim ve en az bir adım yokken pasif
@@ -34,6 +35,7 @@ public class EditScreen extends Screen {
         h = src == null ? 9 : src.optInt("h");
         m = src == null ? 0 : src.optInt("m");
         days = src == null ? 0b0011111 : src.optInt("days");
+        notifyDone = src != null && src.optBoolean("notify");
         if (src != null) { JSONArray s = src.optJSONArray("steps"); for (int i = 0; i < s.length(); i++) steps.add(s.optString(i)); }
     }
 
@@ -124,16 +126,40 @@ public class EditScreen extends Screen {
         addLp.topMargin = dp(act, 10);
         root.addView(addStep, addLp);
 
+        // Alt çubuk: bildirim seçeneği + Kaydet, kaydırmadan bağımsız hep ekranın altında
+        LinearLayout bottom = vbox(act);
+        bottom.setBackgroundColor(act.getColor(R.color.bg));
+        bottom.setPadding(dp(act, 16), 0, dp(act, 16), dp(act, 16));
+        View line = new View(act); // içerikten ayıran ince çizgi
+        line.setBackgroundColor(act.getColor(R.color.yazi) & 0x00FFFFFF | 0x1F000000);
+        LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(-1, dp(act, 1));
+        lineLp.setMargins(-dp(act, 16), 0, -dp(act, 16), dp(act, 4));
+        bottom.addView(line, lineLp);
+
+        CheckBox notify = new CheckBox(act);
+        notify.setText(R.string.notify_when_run);
+        notify.setTextSize(15);
+        notify.setTextColor(act.getColor(R.color.yazi));
+        notify.setButtonTintList(android.content.res.ColorStateList.valueOf(act.getColor(R.color.vurgu)));
+        notify.setPadding(dp(act, 8), 0, 0, 0);
+        notify.setMinHeight(dp(act, 48));
+        notify.setChecked(notifyDone);
+        notify.setOnCheckedChangeListener((v, on) -> { notifyDone = on; if (on) Perms.ask(act, Perms.NOTIFICATIONS); });
+        bottom.addView(notify, new LinearLayout.LayoutParams(-1, -2));
+
         // Kaydet
         LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(-1, -2);
-        saveLp.topMargin = dp(act, 28);
+        saveLp.topMargin = dp(act, 8);
         saveBtn = button(act, act.getString(R.string.save), true, v -> save());
-        root.addView(saveBtn, saveLp);
+        bottom.addView(saveBtn, saveLp);
         updateActions();
 
         ScrollView sv = new ScrollView(act);
         sv.addView(root);
-        return sv;
+        LinearLayout page = vbox(act);
+        page.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
+        page.addView(bottom);
+        return page;
     }
 
     private String hm() { return String.format(Locale.ROOT, "%02d:%02d", h, m); }
@@ -224,7 +250,8 @@ public class EditScreen extends Screen {
     /** Ekrandaki (kaydedilmemiş olabilir) adımları hemen çalıştırır. */
     private void runNow() {
         if (!complete()) return;
-        act.startForegroundService(new android.content.Intent(act, RunService.class).putExtra("steps", new JSONArray(steps).toString()));
+        act.startForegroundService(new android.content.Intent(act, RunService.class).putExtra("steps", new JSONArray(steps).toString())
+                .putExtra("name", name.trim()).putExtra("notify", notifyDone));
         toast(act, act.getString(R.string.running, name.trim()));
     }
 
@@ -232,6 +259,7 @@ public class EditScreen extends Screen {
         if (!complete()) return;
         String n = name.trim();
         JSONObject o = Auto.make(0, n, h, m, days, steps.toArray(new String[0]));
+        try { o.put("notify", notifyDone); } catch (org.json.JSONException e) { throw new RuntimeException(e); }
         if (src == null) Auto.add(act, o);
         else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled")));
         act.onBackPressed(); // listeye dön; HomeScreen.onResume tazeler

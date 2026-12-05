@@ -2,6 +2,10 @@
     <!-- Varsayılan dil İngilizce; Türkçe karşılıklar values-tr/strings.xml içinde. Yeni metin ikisine de eklenir. -->
     <string name="app_name">AndroCuts</string>
     <string name="access_desc">Lets shortcuts force-stop apps.</string>
+    <string name="notify_when_run">Show a notification when the shortcut runs</string>
+    <string name="notif_channel_done">Shortcut results</string>
+    <string name="notif_done_title">Shortcut ran</string>
+    <string name="notif_done_text">The “%1$s” shortcut has run.</string>
     <string name="notif_running">Shortcut running</string>
 
     <!-- Ana sayfa -->

@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">AndroCuts</string>
     <string name="access_desc">Kestirmelerin uygulamaları zorla durdurabilmesi için.</string>
+    <string name="notify_when_run">Kestirme çalıştığında bildirim göster</string>
+    <string name="notif_channel_done">Kestirme sonuçları</string>
+    <string name="notif_done_title">Kestirme çalıştı</string>
+    <string name="notif_done_text">“%1$s” kestirmesi çalıştı.</string>
     <string name="notif_running">Kestirme çalışıyor</string>
 
     <string name="perm_needed">İzin gerekli</string>

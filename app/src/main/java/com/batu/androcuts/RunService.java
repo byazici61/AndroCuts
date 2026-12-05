@@ -14,10 +14,14 @@ public class RunService extends Service {
                 .setContentTitle(getString(R.string.notif_running)).build());
         int id = intent == null ? -1 : intent.getIntExtra("id", -1);
         String given = intent == null ? null : intent.getStringExtra("steps"); // düzenleme ekranından: kaydedilmemiş adımlar
+        String givenName = intent == null ? null : intent.getStringExtra("name");
+        boolean givenNotify = intent != null && intent.getBooleanExtra("notify", false);
         new Thread(() -> {
             try {
+                JSONObject a = given != null ? null : Auto.find(this, id);
                 if (given != null) Auto.run(this, new JSONArray(given));
-                else { JSONObject a = Auto.find(this, id); if (a != null) Auto.run(this, a.getJSONArray("steps")); }
+                else if (a != null) Auto.run(this, a.getJSONArray("steps"));
+                if (given != null ? givenNotify : a != null && a.optBoolean("notify")) notifyDone(given != null ? givenName : a.optString("name"));
             } catch (Exception e) {
                 Log.e("AndroCuts", "çalıştırma hatası", e);
             } finally {
@@ -27,5 +31,14 @@ public class RunService extends Service {
         }).start();
         return START_NOT_STICKY;
     }
+    /** Kestirme bitince "Kestirme çalıştı" bildirimi (kestirmede seçiliyse). */
+    private void notifyDone(String name) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel("done", getString(R.string.notif_channel_done), NotificationManager.IMPORTANCE_DEFAULT));
+        nm.notify((int) System.currentTimeMillis(), new Notification.Builder(this, "done").setSmallIcon(R.drawable.ic_notify)
+                .setContentTitle(getString(R.string.notif_done_title)).setContentText(getString(R.string.notif_done_text, name))
+                .setAutoCancel(true).build());
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 }

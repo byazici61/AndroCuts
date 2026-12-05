@@ -154,6 +154,29 @@ public class UiTest {
         assertNotNull(byText(page(), "Wi-Fi aç"));
     }
 
+    @Test public void notifyWhenRunIsSavedAndPassedToRunNow() {
+        click(byDesc(page(), "Yeni kestirme"));
+        name("Sabah"); pickStep("Wi-Fi aç");
+        CheckBox cb = (CheckBox) byText(page(), "Kestirme çalıştığında bildirim göster");
+        assertFalse(cb.isChecked());
+        click(cb);
+        click(byDesc(page(), "Şimdi çalıştır"));
+        android.content.Intent run = shadowOf(act).getNextStartedService();
+        assertTrue(run.getBooleanExtra("notify", false));
+        assertEquals("Sabah", run.getStringExtra("name"));
+        click(byText(page(), "Kaydet"));
+        assertTrue(Auto.find(act, 3).optBoolean("notify"));
+        click(all(page(), ShortcutCard.class).get(2));
+        assertTrue("düzenlerken seçili gelir", ((CheckBox) byText(page(), "Kestirme çalıştığında bildirim göster")).isChecked());
+    }
+
+    @Test public void saveBarStaysOutsideScrollingContent() {
+        click(byDesc(page(), "Yeni kestirme"));
+        for (View v : new View[]{byText(page(), "Kaydet"), byText(page(), "Kestirme çalıştığında bildirim göster")})
+            for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent())
+                assertFalse("alt çubuk kaymamalı", p instanceof ScrollView);
+    }
+
     @Test public void saveAndRunNeedNameAndAStep() {
         click(byDesc(page(), "Yeni kestirme"));
         assertNotNull(byText(page(), "Yeni kestirme"));
