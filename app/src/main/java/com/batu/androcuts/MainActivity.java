@@ -62,17 +62,23 @@ public class MainActivity extends Activity {
 
     public void open(Screen s) {
         stack.push(s);
-        show(s);
+        show(s, 1);
     }
 
     @Override public void onBackPressed() {
         if (stack.peek().onBack()) return;
-        if (stack.size() > 1) { stack.pop(); show(stack.peek()); }
+        if (stack.size() > 1) { stack.pop(); show(stack.peek(), -1); }
         else super.onBackPressed();
     }
 
-    private void show(Screen s) {
-        setContentView(s.build());
+    /** dir: 1 ileri (yeni sayfa sağdan gelir), -1 geri (önceki sayfa soldan gelir). */
+    private void show(Screen s, int dir) {
+        android.view.View v = s.build();
+        setContentView(v);
         s.onResume();
+        // Sistem ayarında animasyonlar kapalıysa (süre ölçeği 0) ViewPropertyAnimator anında bitirir.
+        v.setAlpha(0f);
+        v.setTranslationX(dir * getResources().getDisplayMetrics().widthPixels * 0.15f);
+        v.animate().alpha(1f).translationX(0).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
 }

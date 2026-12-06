@@ -21,8 +21,9 @@ public class ShortcutCard extends LinearLayout {
         setBackground(shape(c, GradientDrawable.RECTANGLE, R.color.kart, 16));
 
         LinearLayout texts = vbox(c);
-        texts.addView(text(c, String.format(Locale.ROOT, "%02d:%02d", o.optInt("h"), o.optInt("m")), 28,
-                o.optBoolean("enabled") ? R.color.yazi : R.color.soluk));
+        TextView time = text(c, String.format(Locale.ROOT, "%02d:%02d", o.optInt("h"), o.optInt("m")), 28,
+                o.optBoolean("enabled") ? R.color.yazi : R.color.soluk);
+        texts.addView(time);
         texts.addView(text(c, o.optString("name") + " · " + Auto.when(c, o.optInt("days"), o.optString("date")), 15, R.color.yazi));
         TextView st = text(c, Auto.steps(c, o.optJSONArray("steps")), 13, R.color.soluk);
         st.setPadding(0, dp(c, 4), 0, 0);
@@ -43,10 +44,22 @@ public class ShortcutCard extends LinearLayout {
         int[][] states = {{android.R.attr.state_checked}, {}};
         sw.setThumbTintList(new ColorStateList(states, new int[]{c.getColor(R.color.vurgu), c.getColor(R.color.soluk)}));
         sw.setTrackTintList(new ColorStateList(states, new int[]{c.getColor(R.color.izAcik), c.getColor(R.color.izKapali)}));
-        sw.setOnCheckedChangeListener((v, on) -> { Auto.update(c, id, x -> x.put("enabled", on)); onChanged.run(); });
+        // Liste yeniden kurulmaz: kurulursa anahtarın kayma animasyonu yarıda kesilir. Saat rengi yumuşakça geçer.
+        sw.setOnCheckedChangeListener((v, on) -> {
+            Auto.update(c, id, x -> x.put("enabled", on));
+            android.animation.ValueAnimator fade = android.animation.ValueAnimator.ofArgb(time.getCurrentTextColor(),
+                    c.getColor(on ? R.color.yazi : R.color.soluk));
+            fade.setDuration(200);
+            fade.addUpdateListener(a -> time.setTextColor((int) a.getAnimatedValue()));
+            fade.start();
+        });
         addView(sw);
 
         setOnClickListener(onEdit);
+        android.content.res.TypedArray ta = c.obtainStyledAttributes(new int[]{android.R.attr.selectableItemBackground});
+        setForeground(ta.getDrawable(0)); // dokununca dalga efekti; köşeler zeminle aynı yuvarlaklıkta kırpılır
+        ta.recycle();
+        setClipToOutline(true);
         setOnLongClickListener(v -> { menu(); return true; }); // silme burada da var: kaydırmanın erişilebilir karşılığı
         this.o = o; this.onChanged = onChanged;
     }

@@ -66,9 +66,25 @@ public class UiTest {
     }
 
     @Test public void switchDisablesShortcut() {
+        ShortcutCard card = all(page(), ShortcutCard.class).get(0);
         click(all(page(), Switch.class).get(0));
         assertFalse(Auto.find(act, 1).optBoolean("enabled"));
-        assertFalse(all(page(), Switch.class).get(0).isChecked()); // liste tazelendi
+        assertFalse(all(page(), Switch.class).get(0).isChecked());
+        assertSame("liste yeniden kurulmaz: anahtar animasyonu kesilmesin", card, all(page(), ShortcutCard.class).get(0));
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300));
+        assertEquals("saat soluklaşır", act.getColor(R.color.soluk), byText(page(), "09:00").getCurrentTextColor());
+    }
+
+    @Test public void pageTransitionsEndFullyVisible() {
+        click(all(page(), ShortcutCard.class).get(0));
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400));
+        assertEquals(1f, page().getAlpha(), 0f);
+        assertEquals(0f, page().getTranslationX(), 0f);
+        act.onBackPressed();
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400));
+        assertEquals(1f, page().getAlpha(), 0f);
+        assertEquals(0f, page().getTranslationX(), 0f);
+        assertNotNull(byText(page(), "Mesai başı · Hafta içi"));
     }
 
     @Test public void swipeLeftRevealsTrashThatDeletesAfterConfirm() {
