@@ -119,6 +119,7 @@ app/src/test/.../
   SettingsTest.java  Ayarlar paneli, dil/tema seçimi ve uygulanması, yedek dışa/içe aktarma
   UiTest.java      Ekrandaki tüm eylemler: çalıştır (düzenleme başlığı), anahtar, sil, ekle, düzenle, saat, günler, sıralama, gruplu adım seçici, geri, uzun basma menüsü, tarih seçimi
 guncelle.sh                      Hızlı güncelleme; -w ile kaydettikçe otomatik
+docs/dosya-agaci.md              Her dosyanın açıklaması (React Native karşılıklarıyla)
 ```
 
 **Yeni sayfa:** `ui/screen/` altında `Screen`'den türet, `act.open(new XScreen(act))` ile aç; geri tuşu kapatır.
