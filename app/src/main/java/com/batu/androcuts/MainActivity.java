@@ -1,3 +1,5 @@
+// MainActivity.java — Uygulamanın tek Activity'si. Sayfaları (Screen) bir yığında tutar, sayfa geçişlerini
+// canlandırır, dil/tema uygular ve ayarlar panelindeki yedek dosyası işlemlerinin sonucunu alır.
 package com.batu.androcuts;
 
 import android.app.Activity;
@@ -9,12 +11,15 @@ import java.util.ArrayDeque;
 
 /** Sayfa yığınını tutan tek Activity; içerik ui/screen altındaki Screen'lerden gelir. */
 public class MainActivity extends Activity {
+    /** Açık sayfalar; en üstteki ekranda görünen. Geri tuşu üsttekini çıkarır. */
     private final ArrayDeque<Screen> stack = new ArrayDeque<>();
 
+    /** Activity bağlamını seçili dil ve temayla sarar. */
     @Override protected void attachBaseContext(Context base) {
         super.attachBaseContext(AppPrefs.wrap(base)); // seçili dil ve tema
     }
 
+    /** Ana sayfayı kurar; dil/tema değişiminden sonraysa sayfanın saklanan durumunu geri yükler. */
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         stack.push(new HomeScreen(this));
@@ -22,12 +27,14 @@ public class MainActivity extends Activity {
         if (b != null) stack.peek().onRestore(b);
     }
 
+    /** Uygulamaya dönüldüğünde alarmları tazeler ve üstteki sayfanın verisini yeniden okur. */
     @Override protected void onResume() {
         super.onResume();
         Auto.scheduleAll(this);
         stack.peek().onResume();
     }
 
+    /** Activity yeniden kurulmadan önce üstteki sayfanın durumunu saklar. */
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         stack.peek().onSave(out);
@@ -60,11 +67,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Yeni sayfayı yığına koyup ileri geçiş animasyonuyla gösterir. */
     public void open(Screen s) {
         stack.push(s);
         show(s, 1);
     }
 
+    /** Önce sayfa kendisi işler (ör. açık panel); değilse bir önceki sayfaya döner, ana sayfadaysa uygulamadan çıkar. */
     @Override public void onBackPressed() {
         if (stack.peek().onBack()) return;
         if (stack.size() > 1) { stack.pop(); show(stack.peek(), -1); }

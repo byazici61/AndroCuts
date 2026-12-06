@@ -1,3 +1,5 @@
+// Ui.java — Tüm ekran ve bileşenlerin paylaştığı küçük görünüm yardımcıları (ölçü, kutu, simge, yazı, kart, buton).
+// Arayüz XML yerine kodla kurulur; ortak stil buradan gelir.
 package com.batu.androcuts.ui;
 
 import android.content.Context;
@@ -6,10 +8,13 @@ import android.widget.*;
 
 /** Tüm ekran ve bileşenlerin paylaştığı küçük görünüm yardımcıları. */
 public final class Ui {
+    /** Yalnız statik yardımcılar: örneği oluşturulmaz. */
     private Ui() {}
 
+    /** dp birimini ekranın piksel yoğunluğuna göre piksele çevirir. */
     public static int dp(Context c, int v) { return (int) (v * c.getResources().getDisplayMetrics().density); }
 
+    /** Dikey (alt alta) dizen boş LinearLayout. */
     public static LinearLayout vbox(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
@@ -45,6 +50,7 @@ public final class Ui {
         return g;
     }
 
+    /** Verilen metin, sp boyutu ve R.color rengiyle TextView. */
     public static TextView text(Context c, CharSequence s, int sizeSp, int color) {
         TextView t = new TextView(c);
         t.setText(s);
@@ -101,5 +107,6 @@ public final class Ui {
         t.setText(s);
     }
 
+    /** Kısa süreli alt bilgi mesajı. */
     public static void toast(Context c, String s) { Toast.makeText(c, s, Toast.LENGTH_SHORT).show(); }
 }

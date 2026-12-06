@@ -1,3 +1,7 @@
+// Auto.java — Kestirmelerin veri katmanı: SharedPreferences'ta JSON olarak saklama, ekleme/düzenleme/silme,
+// bir sonraki çalışma zamanının hesabı ve alarm kurma, atlama, tek seferlik tarih, yedek ve ana ekran kısayolu.
+// Bir kestirme JSON nesnesidir: id, name, h, m, days (bit maskesi), steps (adım kodları), enabled, notify,
+// date (yyyy-MM-dd, isteğe bağlı), skip (atlanacak çalışmanın zamanı), lastRun ve failed (son çalışma günlüğü).
 package com.batu.androcuts;
 
 import android.app.*;
@@ -13,14 +17,18 @@ import java.util.StringJoiner;
 
 /** Kestirmelerin saklanması, zamanlanması, yedeği ve kısayolları; adımlar Steps içinde. */
 public class Auto {
+    /** Kestirmelerin ve uygulama tercihlerinin tutulduğu "auto" tercih dosyası. */
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("auto", Context.MODE_PRIVATE); }
 
+    /** Kayıtlı tüm kestirmeler; veri yoksa ya da bozuksa boş liste. */
     public static JSONArray load(Context c) {
         try { return new JSONArray(prefs(c).getString("list", "[]")); } catch (JSONException e) { return new JSONArray(); }
     }
 
+    /** Listeyi hemen (commit) diske yazar; alarm ya da servis hemen ardından okuyabilir. */
     public static void save(Context c, JSONArray a) { prefs(c).edit().putString("list", a.toString()).commit(); }
 
+    /** Yeni kestirme nesnesi kurar (etkin olarak). days: bit0 = Pazartesi … bit6 = Pazar; steps: adım kodları. */
     public static JSONObject make(int id, String name, int h, int m, int days, String... steps) {
         try {
             JSONObject o = new JSONObject().put("id", id).put("name", name).put("h", h).put("m", m)
@@ -31,6 +39,7 @@ public class Auto {
         } catch (JSONException e) { throw new RuntimeException(e); }
     }
 
+    /** update() için değişiklik: nesneyi değiştirip döner; null dönerse kestirme silinir. */
     public interface Change { JSONObject apply(JSONObject o) throws JSONException; }
 
     /** id'li kestirmeyi değiştirir (null dönerse siler), kaydeder ve alarmları yeniden kurar. */
@@ -62,6 +71,7 @@ public class Auto {
         scheduleAll(c);
     }
 
+    /** id'li kestirme; yoksa null. */
     static JSONObject find(Context c, int id) {
         JSONArray a = load(c);
         for (int i = 0; i < a.length(); i++) if (a.optJSONObject(i).optInt("id") == id) return a.optJSONObject(i);
@@ -118,6 +128,7 @@ public class Auto {
         update(c, id, x -> on ? x.put("skip", nextRun(x, Calendar.getInstance())) : x.put("skip", 0));
     }
 
+    /** Ana ekran kısayolunun kimliği; silmede aynı kimlikle devre dışı bırakılır. */
     static String shortcutId(int id) { return "cut-" + id; }
 
     /** Kestirmeyi ana ekrana kısayol olarak ekletir; dokununca RunActivity onu çalıştırır. Başlatıcı desteklemiyorsa false. */
@@ -160,11 +171,13 @@ public class Auto {
         return ok.length();
     }
 
+    /** Alarm çalınca id'li kestirmeyi RunService'e çalıştıracak bekleyen Intent; id başına bir tane. */
     static PendingIntent pending(Context c, int id) {
         Intent i = new Intent(c, RunService.class).putExtra("id", id);
         return PendingIntent.getForegroundService(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** Tüm kestirmelerin alarmını siler ve etkin olanlar için bir sonrakini yeniden kurar. */
     public static void scheduleAll(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
@@ -203,6 +216,7 @@ public class Auto {
         } catch (RuntimeException e) { return date; }
     }
 
+    /** Gün maskesinin okunur metni: Her gün, Hafta içi, Hafta sonu, Gün seçilmedi ya da "Pzt Çar" gibi kısaltmalar. */
     public static String days(Context c, int d) {
         if (d == 0b1111111) return c.getString(R.string.days_every);
         if (d == 0b0011111) return c.getString(R.string.days_weekdays);

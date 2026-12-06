@@ -1,1 +1,2 @@
+<!-- Cihaz yöneticisi politikası: yalnız ekranı kilitleme ("Ekranı kapat" adımı için). -->
 <device-admin><uses-policies><force-lock/></uses-policies></device-admin>

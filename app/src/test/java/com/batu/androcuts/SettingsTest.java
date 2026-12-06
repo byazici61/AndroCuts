@@ -1,3 +1,5 @@
+// SettingsTest.java — Ayarlar paneli testleri: açma/kapama, izin listesi ve kırmızı nokta, dil ve tema seçimi,
+// yedek dışa/içe aktarma.
 package com.batu.androcuts;
 
 import static com.batu.androcuts.UiTest.*;
@@ -22,12 +24,17 @@ import org.robolectric.annotation.Config;
 public class SettingsTest {
     ActivityController<MainActivity> ctl;
 
+    /** Her testte ana sayfayla açılmış yeni bir Activity. */
     @Before public void setUp() { ctl = Robolectric.buildActivity(MainActivity.class).setup(); }
 
+    /** Şu anki Activity (dil/tema seçimi Activity'yi yeniden kurar). */
     MainActivity act() { return ctl.get(); }
+    /** Ekranda görünen sayfanın kök görünümü. */
     View page() { return ((ViewGroup) act().findViewById(android.R.id.content)).getChildAt(0); }
+    /** Ana sayfadaki ayarlar paneli. */
     SettingsDrawer drawer() { return all(page(), SettingsDrawer.class).get(0); }
 
+    /** Dışa aktar dosyaya yazar; içe aktar kestirmeleri ekler; bozuk dosya hiçbir şey eklemez. */
     @Test public void backupExportsAndImportsViaFiles() throws Exception {
         StoreTest.seed(act(), "Mesai başı", "Mesai sonu");
         click(byDesc(page(), "Ayarlar"));
@@ -56,6 +63,7 @@ public class SettingsTest {
         assertEquals(4, Auto.load(act()).length());
     }
 
+    /** Dişli paneli açar; X, perde ve geri tuşu kapatır. */
     @Test public void gearOpensAndCloseButtonScrimAndBackClose() {
         assertEquals(View.GONE, drawer().getVisibility());
         click(byDesc(page(), "Ayarlar"));
@@ -76,6 +84,7 @@ public class SettingsTest {
         assertFalse(drawer().isOpen());
     }
 
+    /** Her izin ✓/✗ ile listelenir ve panel her açılışta yeniden okur. */
     @Test public void permissionsListShowsEachPermissionAndRefreshesOnOpen() {
         click(byDesc(page(), "Ayarlar"));
         assertNotNull(byText(drawer(), "İZİNLER"));
@@ -94,6 +103,7 @@ public class SettingsTest {
         ClickService.instance = null;
     }
 
+    /** Görülmemiş eksik izin varsa dişlide kırmızı nokta çıkar, panel açılınca kalkar. */
     @Test public void gearDotShowsUnseenMissingPermissionsUntilDrawerOpened() {
         View dot = gearDot();
         assertEquals("yeni kurulumda eksik izin var", View.VISIBLE, dot.getVisibility());
@@ -116,12 +126,14 @@ public class SettingsTest {
         return box.getChildAt(1);
     }
 
+    /** Panel açıkken + butonunun üstünde kalır. */
     @Test public void drawerIsAboveFab() {
         // + butonu yükseltilmiş; panel ondan alçakta kalırsa butonun altında görünür (cihazda yaşandı).
         Fab fab = all(page(), Fab.class).get(0);
         assertTrue(drawer().getElevation() > fab.getElevation());
     }
 
+    /** Kayıtlı dil ve tema panelde seçili görünür. */
     @Test public void currentChoicesAreSelected() {
         click(byDesc(page(), "Ayarlar"));
         assertTrue(((View) byText(drawer(), "Sistem").getParent()).isSelected());
@@ -129,6 +141,7 @@ public class SettingsTest {
         assertFalse(((View) byText(drawer(), "Koyu").getParent()).isSelected());
     }
 
+    /** Dil seçilince kaydedilir, Activity yeniden kurulur ve panel açık kalır. */
     @Test public void choosingLanguageSavesRecreatesAndKeepsDrawerOpen() {
         click(byDesc(page(), "Ayarlar"));
         click(byText(drawer(), "English").getParent());
@@ -139,6 +152,7 @@ public class SettingsTest {
         assertTrue(((View) byText(drawer(), "English").getParent()).isSelected());
     }
 
+    /** Tema seçilince kaydedilir ve gece modu uygulanır. */
     @Test public void choosingThemeSavesAndAppliesNightMode() {
         click(byDesc(page(), "Ayarlar"));
         click(byText(drawer(), "Koyu").getParent());
@@ -149,6 +163,7 @@ public class SettingsTest {
         assertTrue(drawer().isOpen());
     }
 
+    /** AppPrefs.wrap seçili dili ve temayı bağlama uygular. */
     @Test public void wrapAppliesLanguageAndTheme() {
         Application app = RuntimeEnvironment.getApplication();
         AppPrefs.setLang(app, "en");
@@ -169,6 +184,7 @@ public class SettingsTest {
         assertEquals(app.getResources().getConfiguration().uiMode, sys.getResources().getConfiguration().uiMode);
     }
 
+    /** Servisin "çalışıyor" bildirimi seçili dilde çıkar. */
     @Test public void runNotificationUsesChosenLanguage() {
         AppPrefs.setLang(RuntimeEnvironment.getApplication(), "en");
         RunService s = Robolectric.buildService(RunService.class).create().get();

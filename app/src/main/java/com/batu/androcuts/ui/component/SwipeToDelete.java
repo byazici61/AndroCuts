@@ -1,3 +1,5 @@
+// SwipeToDelete.java — Ana sayfadaki her kartı saran kaydırma kutusu: kart sola kaydırılınca arkasından
+// kırmızı çöp kutusu çıkar, ona basınca silme onayı sorulur.
 package com.batu.androcuts.ui.component;
 
 import android.content.Context;
@@ -9,12 +11,17 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** İçeriği sağdan sola kaydırınca arkasından çöp kutusu çıkar; ona basınca onDelete çalışır. Açıkken içeriğe dokunmak kapatır. */
 public class SwipeToDelete extends FrameLayout {
+    /** Kaydırılan içerik (kestirme kartı). */
     private final View content;
+    /** Kartın arkasındaki çöp kutusu butonu; yalnız kart kayınca görünür. */
     private final ImageView trash;
-    private final int reveal, slop; // reveal: kartın kayacağı mesafe = çöp kutusu + aradaki boşluk
+    private final int reveal, slop; // reveal: kartın kayacağı mesafe = çöp kutusu + aradaki boşluk; slop: sürükleme sayılması için en az parmak hareketi
+    /** Parmağın indiği nokta ve o andaki kayma; sürükleme bunlara göre hesaplanır. */
     private float downX, downY, startTx;
+    /** dragging: şu an yatay sürükleniyor mu; open: çöp kutusu açık mı. */
     private boolean dragging, open;
 
+    /** content: kart; deleteDesc: çöp kutusunun ekran okuyucu adı; onDelete: çöp kutusuna basınca. */
     public SwipeToDelete(Context c, View content, String deleteDesc, Runnable onDelete) {
         super(c);
         this.content = content;
@@ -30,10 +37,13 @@ public class SwipeToDelete extends FrameLayout {
         addView(content, new LayoutParams(-1, -2));
     }
 
+    /** Çöp kutusu açık (kart sola kaymış) mı. */
     public boolean isOpen() { return open; }
 
+    /** Kartı animasyonla yerine döndürür. */
     public void close() { settle(false); }
 
+    /** Yatay sürüklemeyi karttan önce yakalar; dikey hareket ve dokunuşlar karta/listeye kalır. */
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -52,6 +62,7 @@ public class SwipeToDelete extends FrameLayout {
         return false;
     }
 
+    /** Sürüklerken kartı parmakla kaydırır; bırakınca yarıdan fazla kaydıysa açık, değilse kapalı konuma oturtur. */
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
@@ -66,11 +77,13 @@ public class SwipeToDelete extends FrameLayout {
         return true;
     }
 
+    /** Kartı tx kadar kaydırır; kaydıkça çöp kutusunu görünür yapar. */
     private void move(float tx) {
         content.setTranslationX(tx);
         trash.setVisibility(tx < 0 ? VISIBLE : INVISIBLE);
     }
 
+    /** Kartı 150 ms'lik animasyonla açık ya da kapalı konuma oturtur. */
     private void settle(boolean toOpen) {
         open = toOpen;
         if (toOpen) trash.setVisibility(VISIBLE);

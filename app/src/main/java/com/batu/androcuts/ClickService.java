@@ -1,3 +1,5 @@
+// ClickService.java — Erişilebilirlik servisi. Ekrandaki düğmelere metinden bulup basar:
+// uygulama kapatma ("Durmaya zorla") ve tüm uygulamaları kapatma ("Tümünü kapat") adımları bunu kullanır.
 package com.batu.androcuts;
 
 import android.accessibilityservice.AccessibilityService;
@@ -9,10 +11,15 @@ import java.util.List;
 
 /** Ayarlar'daki "Zorla durdur" düğmesine basarak uygulamayı gerçekten kapatır (root gerektirmez). */
 public class ClickService extends AccessibilityService {
+    /** Servis bağlıyken kendisi, değilse null; adımlar ve izin kontrolü buradan bakar. */
     public static volatile ClickService instance;
+    /** Kullanıcı erişilebilirlik iznini açınca sistem bağlar. */
     @Override protected void onServiceConnected() { instance = this; }
+    /** Servis kapanınca (izin kapatıldı ya da uygulama zorla durduruldu) referansı bırakır. */
     @Override public void onDestroy() { instance = null; super.onDestroy(); }
+    /** Olayları dinlemeye gerek yok: ekran yalnız istenince okunur. */
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {}
+    /** Sistem geri bildirimi kesmek isteyince çağrılır; yapılacak bir şey yok. */
     @Override public void onInterrupt() {}
 
     /** Arka plan iş parçacığından çağrılır. Başarılıysa true. */
@@ -42,6 +49,7 @@ public class ClickService extends AccessibilityService {
         return false;
     }
 
+    /** Ağaçta ilk kaydırılabilir düğümü (son uygulamalar listesi) derinlemesine arar; yoksa null. */
     private static AccessibilityNodeInfo scrollable(AccessibilityNodeInfo n) {
         if (n == null) return null;
         if (n.isScrollable()) return n;
@@ -49,6 +57,10 @@ public class ClickService extends AccessibilityService {
         return null;
     }
 
+    /**
+     * Metinlerden biriyle TAM eşleşen tıklanabilir düğüme basar; timeoutMs boyunca ekranın gelmesini bekler.
+     * Bastıysa true.
+     */
     private boolean click(long timeoutMs, String... texts) throws InterruptedException {
         long end = System.currentTimeMillis() + timeoutMs;
         while (System.currentTimeMillis() < end) {

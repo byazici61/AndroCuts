@@ -1,3 +1,4 @@
+// Sheet.java — Alttan kayarak açılan panellerin taban sınıfı (saat ve gün seçicisi bundan türer).
 package com.batu.androcuts.ui.dialog;
 
 import android.app.Dialog;
@@ -12,8 +13,10 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Alttan açılan panel: tutamak, başlık, içerik ve Vazgeç / Tamam. Tamam'da onOk çalışır, panel kapanır. */
 public class Sheet extends Dialog {
+    /** Alt sınıfların içeriğini eklediği dikey kutu. */
     protected final LinearLayout box;
 
+    /** title: panel başlığı; onOk: Tamam'a basınca çalışır. */
     public Sheet(Context c, String title, Runnable onOk) {
         super(c);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -45,6 +48,7 @@ public class Sheet extends Dialog {
         this.onOk = onOk;
     }
 
+    /** Tamam'a basınca çalışacak iş. */
     private final Runnable onOk;
 
     /** Alt sınıf içeriğini ekledikten sonra çağırır: butonlar en altta kalsın. */

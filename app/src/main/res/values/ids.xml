@@ -1,4 +1,7 @@
+<!-- Koddan oluşturulan görünüm ve erişilebilirlik eylemleri için sabit kimlikler. -->
 <resources>
+    <!-- Düzenleme sayfasında adımı yukarı taşıyan erişilebilirlik eylemi -->
     <item name="step_up" type="id"/>
+    <!-- Düzenleme sayfasında adımı aşağı taşıyan erişilebilirlik eylemi -->
     <item name="step_down" type="id"/>
 </resources>

@@ -1,3 +1,4 @@
+// Fab.java — Ana sayfanın sağ altındaki yuvarlak "+" (yeni kestirme) butonu.
 package com.batu.androcuts.ui.component;
 
 import android.content.Context;
@@ -9,6 +10,7 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Yuvarlak, yüzen eylem butonu. */
 public class Fab extends ImageView {
+    /** icon: R.drawable simgesi; description: ekran okuyucunun okuyacağı ad; onClick: dokununca yapılacak iş. */
     public Fab(Context c, int icon, String description, View.OnClickListener onClick) {
         super(c);
         setImageResource(icon);

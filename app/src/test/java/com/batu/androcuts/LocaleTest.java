@@ -1,3 +1,5 @@
+// LocaleTest.java — Dil testleri: her metin her dilde var mı, yer tutucular eşleşiyor mu, Java'da sabit
+// arayüz metni var mı; Türkçe, İngilizce ve desteklenmeyen dilde arayüzün doğru dilde çıkması.
 package com.batu.androcuts;
 
 import static org.junit.Assert.*;
@@ -21,6 +23,7 @@ import org.w3c.dom.*;
 public class LocaleTest {
     static final File RES = new File("src/main/res"); // Gradle birim testleri app/ klasöründe çalışır
 
+    /** values-* altındaki her strings.xml'de İngilizcedeki tüm anahtarlar ve aynı yer tutucular olmalı. */
     @Test public void everyStringExistsInEveryLanguage() throws Exception {
         Map<String, String> en = strings(new File(RES, "values/strings.xml"));
         for (File dir : Objects.requireNonNull(RES.listFiles((d, n) -> n.startsWith("values-")))) {
@@ -33,6 +36,7 @@ public class LocaleTest {
         }
     }
 
+    /** Java kodunda setText("...") gibi harf içeren sabit arayüz metni olmamalı. */
     @Test public void noHardcodedUiTextInCode() throws Exception {
         // setText("Merhaba") gibi harf içeren sabit metinler yasak; strings.xml kullanılmalı.
         Pattern p = Pattern.compile("(setText|setHint|setTitle|setMessage|setContentDescription|toast|text|button|label|Fab)\\((\\w+, )?\"[^\"]*\\p{L}");
@@ -46,6 +50,7 @@ public class LocaleTest {
         assertEquals("Sabit arayüz metni", List.of(), bad);
     }
 
+    /** Türkçe cihazda gün metinleri ve büyük harfli başlık (i → İ) doğru. */
     @Test @Config(qualifiers = "tr") public void turkish() {
         Application app = RuntimeEnvironment.getApplication();
         assertEquals("Hafta içi", Auto.days(app, 0b0011111));
@@ -56,6 +61,7 @@ public class LocaleTest {
         assertEquals("İSİM", com.batu.androcuts.ui.Ui.label(app, app.getString(R.string.name)).getText().toString()); // i → İ
     }
 
+    /** İngilizce cihazda gün ve adım metinleri, ana sayfa ve yeni kestirme formu İngilizce. */
     @Test @Config(qualifiers = "en") public void english() {
         Application app = RuntimeEnvironment.getApplication();
         assertEquals("Weekdays", Auto.days(app, 0b0011111));
@@ -81,6 +87,7 @@ public class LocaleTest {
         assertNotNull(UiTest.byText(act.findViewById(android.R.id.content), "New shortcut"));
     }
 
+    /** Desteklenmeyen dilde (Almanca) arayüz İngilizceye düşer. */
     @Test @Config(qualifiers = "de") public void unsupportedLanguageFallsBackToEnglish() {
         Application app = RuntimeEnvironment.getApplication();
         assertEquals("AndroCuts", app.getString(R.string.app_name));
@@ -105,6 +112,7 @@ public class LocaleTest {
         return out;
     }
 
+    /** Metindeki %1$s / %1$d yer tutucularını ve dizi ayırıcılarını sırasıyla birleştirir (karşılaştırma için). */
     static String placeholders(String s) {
         StringBuilder b = new StringBuilder();
         Matcher m = Pattern.compile("%\\d\\$[sd]|\\|").matcher(s);

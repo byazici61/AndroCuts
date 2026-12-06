@@ -1,18 +1,26 @@
+// app/build.gradle — Uygulama modülünün derleme ayarları: paket adı, SDK sürümleri, test ayarları ve test kütüphaneleri.
 plugins { id 'com.android.application' }
 android {
+    // Kod paketinin adı (R sınıfı bu pakette üretilir)
     namespace 'com.batu.androcuts'
+    // Derlemede kullanılan Android API sürümü
     compileSdk 36
     defaultConfig {
+        // Telefondaki uygulama kimliği; değişirse Android yeni uygulama sayar, veri ve izinler kaybolur
         applicationId 'com.batu.androcuts'
+        // En düşük desteklenen sürüm: Android 9
         minSdk 28
         // targetSdk 28 bilerek: Android 10+ hedefleyen uygulamalar Wi-Fi'yi açıp kapatamıyor.
         targetSdk 28
+        // Sürüm numarası (ADB ile kurulduğu için artırmak gerekmez)
         versionCode 1
         versionName '1.0'
     }
+    // Lint uyarıları derlemeyi durdurmasın (düşük targetSdk bilerek seçildi)
     lint { abortOnError false; checkReleaseBuilds false }
     testOptions { unitTests.includeAndroidResources = true } // Robolectric R.color vb. okusun
 }
+// Yalnız test bağımlılıkları; uygulamanın kendisi dış kütüphane kullanmaz
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.18.1' // Android API'lerini JVM'de taklit eder; telefon gerekmez

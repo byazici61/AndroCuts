@@ -1,18 +1,32 @@
+<!-- AndroidManifest.xml — Uygulamanın izinleri ve bileşenleri (Activity, servis, alıcı) sisteme burada tanıtılır. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wi-Fi aç/kapat adımları -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <!-- Ekranı aç adımı ve adımlar sürerken telefonun uyumaması -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Uygulama kapatmanın erişilebilirlik olmadan yedek yolu -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
+    <!-- RunService ön plan servisi olarak çalışır -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <!-- Açılışta alarmları yeniden kurmak için -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Arka plandan uygulama/bağlantı açabilmek için -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <!-- Bluetooth aç/kapat adımları -->
     <uses-permission android:name="android.permission.BLUETOOTH"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+    <!-- Zil modu, ses seviyesi ve Rahatsız Etmeyin adımları -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+    <!-- Parlaklık ve ekran zaman aşımı adımları -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <!-- Titret adımı -->
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Bildirim göster adımı ve "kestirme çalıştı" bildirimi -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Pil optimizasyonu istisnası: alarmlar gecikmesin -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <!-- Uygulama: ad, ikon ve tema -->
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Tema">
         <!-- Döndürmede Activity yeniden kurulmasın: sayfa yığını (açık form) kaybolup ana sayfaya düşüyordu.
@@ -24,25 +38,31 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Ekranı aç adımında kısa süre açılıp kilit ekranını geçen görünmez sayfa -->
         <activity android:name=".WakeActivity" android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"/>
         <!-- Ana ekran kısayolunun hedefi; başlatıcı kısayolu uygulamanın kimliğiyle açtığı için dışa açık olması gerekmez. -->
         <!-- taskAffinity boş: uygulamanın açık görevini öne getirmesin, kısayol arka planda çalışsın. -->
         <activity android:name=".RunActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
             android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <!-- Kestirme adımlarını çalıştıran ön plan servisi -->
         <service android:name=".RunService" android:exported="false"/>
+        <!-- Hızlı ayarlar kutucuğu "Kestirme çalıştır" -->
         <service android:name=".RunTile" android:exported="true" android:label="@string/tile_label"
             android:icon="@drawable/ic_play_arrow" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
         </service>
+        <!-- Erişilebilirlik servisi: uygulama kapatma ve tümünü kapatma için ekrandaki düğmelere basar -->
         <service android:name=".ClickService" android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/access"/>
         </service>
+        <!-- Telefon açılınca alarmları yeniden kurar -->
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
         </receiver>
+        <!-- Cihaz yöneticisi: Ekranı kapat adımı için -->
         <receiver android:name=".AdminReceiver" android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/admin"/>

@@ -1,3 +1,5 @@
+// StepPicker.java — "Adım ekle" ile açılan adım seçici: önce grup (Wi-Fi, Ekran, Ses…), sonra tür,
+// gerekirse parametre (uygulama, saniye, yüzde, metin) sorulur ve adım kodu döner. Her pencerede ← bir öncekine döner.
 package com.batu.androcuts.ui.dialog;
 
 import android.app.AlertDialog;
@@ -13,8 +15,10 @@ import java.util.*;
 
 /** Adım türü (gerekirse uygulama / saniye) seçtirip adım kodunu döner. Yeni adım türü: Steps.STEP_CODES + strings.xml step_types (tüm dillerde) + bir GROUPS grubu + Steps.step/label. */
 public final class StepPicker {
+    /** Yalnız statik yardımcılar: örneği oluşturulmaz. */
     private StepPicker() {}
 
+    /** Seçim bitince adım kodu (ör. "WAIT:5") bildirilir. */
     public interface Picked { void on(String step); }
 
     /** Seçicideki gruplar; R.array.step_groups ile aynı sırada. Birden çok kodlu grup seçilince alt seçenek (step_types metniyle) sorulur. */
@@ -23,6 +27,7 @@ public final class StepPicker {
             {"FLASH_ON", "FLASH_OFF"}, {"RINGER", "VOLUME"}, {"DND_ON", "DND_OFF"}, {"MEDIA"}, {"OPEN", "CLOSE", "CLOSE_ALL"},
             {"URL"}, {"NOTIFY"}, {"VIBRATE"}, {"WAIT"}};
 
+    /** Grup listesini açar (seçicinin giriş noktası). */
     public static void pick(Context c, Picked cb) {
         new AlertDialog.Builder(c).setCustomTitle(backTitle(c, c.getString(R.string.pick_step), null))
                 .setItems(c.getResources().getStringArray(R.array.step_groups), (d, g) -> openGroup(c, g, cb)).show();
@@ -39,6 +44,7 @@ public final class StepPicker {
                 .setItems(names, (d, i) -> pickCode(c, codes[i], cb, () -> openGroup(c, g, cb))).show();
     }
 
+    /** Adım kodunun seçicide görünen adı (R.array.step_types). */
     static String typeName(Context c, String code) {
         return c.getResources().getStringArray(R.array.step_types)[Arrays.asList(Steps.STEP_CODES).indexOf(code)];
     }
@@ -99,6 +105,7 @@ public final class StepPicker {
         }
     }
 
+    /** askNumber'ın sonucu. */
     interface Num { void on(long n); }
 
     /** Sayı sorar; boşsa bir şey eklemez, aralık dışını sınıra çeker. */
@@ -139,6 +146,7 @@ public final class StepPicker {
         withBack(c, title, back).setItems(names, (d, i) -> cb.on(codes[i])).show();
     }
 
+    /** Telefondaki başlatılabilir uygulamaları ada göre sıralı listeler; seçilenin paket adını döner. */
     static void pickApp(Context c, Runnable back, Picked cb) {
         List<ResolveInfo> apps = c.getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);

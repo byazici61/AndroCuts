@@ -1,3 +1,5 @@
+// RunService.java — Kestirmenin adımlarını çalıştıran ön plan servisi. Alarm, kısayol, kutucuk ya da
+// düzenleme ekranındaki ▶ tarafından başlatılır; bitince son çalışmayı kaydeder ve alarmları yeniden kurar.
 package com.batu.androcuts;
 import android.app.*;
 import android.content.Context;
@@ -5,8 +7,11 @@ import android.content.Intent;
 import android.os.IBinder;
 import android.util.Log;
 import org.json.*;
+/** Adımlar uzun sürebildiği (bekle, ekran açma) için ön plan servisi olarak ayrı iş parçacığında çalışır. */
 public class RunService extends Service {
+    // Servis bağlamına da seçili dil uygulanır
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(AppPrefs.wrap(base)); } // bildirim dili
+    /** Gelen Intent'e göre çalıştırır: "steps" varsa o adımlar (kaydedilmemiş olabilir), yoksa "id"li kayıtlı kestirme. */
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("run", getString(R.string.notif_running), NotificationManager.IMPORTANCE_LOW));
@@ -44,5 +49,6 @@ public class RunService extends Service {
                 .setAutoCancel(true).build());
     }
 
+    /** Bağlanmalı kullanım yok. */
     @Override public IBinder onBind(Intent i) { return null; }
 }

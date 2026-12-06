@@ -1,3 +1,4 @@
+// OptionGroup.java — Ayarlar panelindeki tek seçimli segmentli kontrol (dil ve tema seçimi).
 package com.batu.androcuts.ui.component;
 
 import android.content.Context;
@@ -10,6 +11,7 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Tek satırlık, tek seçimli segmentli kontrol (isteğe bağlı simgeli). Seçili segment vurgu rengiyle dolar. */
 public class OptionGroup extends LinearLayout {
+    /** Segment seçilince seçilenin sırası (0'dan) bildirilir; zaten seçili olana dokunmak bildirmez. */
     public interface Picked { void on(int index); }
 
     /** labels: R.string.*; icons: R.drawable.* ya da simgesizse null. */

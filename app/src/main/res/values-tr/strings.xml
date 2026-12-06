@@ -1,3 +1,4 @@
+<!-- Türkçe arayüz metinleri; anahtarlar ve yer tutucular values/strings.xml ile birebir aynı olmalı (LocaleTest denetler). -->
 <resources>
     <string name="app_name">AndroCuts</string>
     <string name="access_desc">Kestirmelerin uygulamaları zorla durdurabilmesi için.</string>

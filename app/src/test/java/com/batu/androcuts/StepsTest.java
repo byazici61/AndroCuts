@@ -1,3 +1,5 @@
+// StepsTest.java — Adım testleri: her adım türünün telefonda doğru sistem çağrısını yapması, adım metinleri,
+// RunService/RunActivity'nin adımları çalıştırması ve son çalışmayı kaydetmesi.
 package com.batu.androcuts;
 
 import static org.junit.Assert.*;
@@ -21,9 +23,12 @@ import org.robolectric.*;
 public class StepsTest {
     Application app;
 
+    /** Her testte uygulama bağlamı ve temiz erişilebilirlik durumu. */
     @Before public void setUp() { app = RuntimeEnvironment.getApplication(); ClickService.instance = null; }
+    /** Testin kurduğu sahte erişilebilirlik servisini bırakır. */
     @After public void tearDown() { ClickService.instance = null; }
 
+    /** Wi-Fi aç/kapat adımları Wi-Fi'yi değiştirir. */
     @Test public void wifiOnOff() throws Exception {
         WifiManager wm = app.getSystemService(WifiManager.class);
         Steps.step(app, "WIFI_OFF");
@@ -32,6 +37,7 @@ public class StepsTest {
         assertTrue(wm.isWifiEnabled());
     }
 
+    /** Ekranı aç, wake lock alır ve WakeActivity'yi başlatır. */
     @Test public void screenOnStartsWakeActivityWithWakeLock() throws Exception {
         Steps.step(app, "SCREEN_ON");
         Intent i = shadowOf(app).getNextStartedActivity();
@@ -39,6 +45,7 @@ public class StepsTest {
         assertNotNull(org.robolectric.shadows.ShadowPowerManager.getLatestWakeLock());
     }
 
+    /** Ekranı kapat, cihaz yöneticisiyle kilitler. */
     @Test public void screenOffLocksDevice() throws Exception {
         DevicePolicyManager dpm = app.getSystemService(DevicePolicyManager.class);
         shadowOf(dpm).setActiveAdmin(new ComponentName(app, AdminReceiver.class));
@@ -48,17 +55,20 @@ public class StepsTest {
         assertTrue(km.isKeyguardLocked()); // Robolectric lockNow kilidi işaretler
     }
 
+    /** Uygulama aç, paketin başlatıcı Activity'sini açar. */
     @Test public void openLaunchesApp() throws Exception {
         installLauncherApp("com.ornek", "Örnek");
         Steps.step(app, "OPEN:com.ornek");
         assertEquals("com.ornek", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
     }
 
+    /** Kaldırılmış uygulamayı açmak hiçbir şey yapmaz, çökmez. */
     @Test public void openMissingAppDoesNothing() throws Exception {
         Steps.step(app, "OPEN:yok.boyle.uygulama");
         assertNull(shadowOf(app).getNextStartedActivity());
     }
 
+    /** Erişilebilirlik yokken uygulama kapat, ana ekrana gidip arka plan işlemini öldürür. */
     @Test public void closeWithoutAccessibilityGoesHome() throws Exception {
         Steps.step(app, "CLOSE:com.ornek");
         Intent i = shadowOf(app).getNextStartedActivity();
@@ -66,6 +76,7 @@ public class StepsTest {
         assertTrue(i.hasCategory(Intent.CATEGORY_HOME));
     }
 
+    /** Erişilebilirlik varken uygulamanın Ayarlar sayfası açılır. */
     @Test public void closeWithAccessibilityOpensAppSettings() throws Exception {
         ClickService cs = Robolectric.setupService(ClickService.class);
         ClickService.instance = cs;
@@ -75,6 +86,7 @@ public class StepsTest {
         assertEquals("package:com.ornek", i.getDataString());
     }
 
+    /** Tümünü kapat, son uygulamaları açar; buton yoksa yedek yola geçer. */
     @Test public void closeAllOpensRecentsAndFallsBackWhenNoButton() throws Exception {
         ClickService cs = Robolectric.setupService(ClickService.class);
         ClickService.instance = cs;
@@ -84,6 +96,7 @@ public class StepsTest {
                 android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), shadowOf(cs).getGlobalActionsPerformed());
     }
 
+    /** Erişilebilirlik yokken tümünü kapat çökmez. */
     @Test public void closeAllWithoutAccessibilityDoesNotCrash() throws Exception {
         installLauncherApp("com.ornek", "Örnek");
         Steps.step(app, "CLOSE_ALL"); // yalnızca arka plan işlemlerini öldürür
@@ -91,6 +104,7 @@ public class StepsTest {
         assertEquals("Tüm uygulamaları kapat", Steps.label(app, "CLOSE_ALL"));
     }
 
+    /** Özel izin isteyen her adım Perms.forStep'te bir izne bağlı. */
     @Test public void everyStepWithSpecialNeedsMapsToAPermission() {
         assertEquals(Perms.ADMIN, Perms.forStep("SCREEN_OFF"));
         assertEquals(Perms.OVERLAY, Perms.forStep("OPEN:com.ornek"));
@@ -103,17 +117,20 @@ public class StepsTest {
         for (int p = 0; p < Perms.COUNT; p++) assertNotNull(Perms.request(app, p).getAction());
     }
 
+    /** Bekle adımı verilen saniye kadar bekler. */
     @Test public void waitSleeps() throws Exception {
         long t = System.currentTimeMillis();
         Steps.step(app, "WAIT:1");
         assertTrue(System.currentTimeMillis() - t >= 1000);
     }
 
+    /** Bilinmeyen adım kodu sessizce atlanır. */
     @Test public void unknownStepIgnored() throws Exception {
         Steps.step(app, "BILINMEYEN");
         assertNull(shadowOf(app).getNextStartedActivity());
     }
 
+    /** Hata veren adımdan sonra sıradaki çalışır; başarısız adım günlüğe yazılır. */
     @Test public void runContinuesAfterFailingStep() throws Exception {
         app.getSystemService(WifiManager.class).setWifiEnabled(false);
         JSONArray failed = Steps.run(app, new JSONArray().put("WAIT:sayı-değil").put("WIFI_ON"));
@@ -121,6 +138,7 @@ public class StepsTest {
         assertEquals("başarısız adım günlüğe", "[\"WAIT:sayı-değil\"]", failed.toString());
     }
 
+    /** Servis "steps" verilirse kayıtlı yerine onları çalıştırır (▶ ile kaydedilmemiş adımlar). */
     @Test public void runServiceRunsGivenStepsInsteadOfSaved() throws Exception {
         RunService s = org.robolectric.Robolectric.buildService(RunService.class).create().get();
         WifiManager wm = s.getSystemService(WifiManager.class); // servis kendi (dil/tema sarmalı) bağlamını kullanır
@@ -130,6 +148,7 @@ public class StepsTest {
         assertFalse(wm.isWifiEnabled());
     }
 
+    /** Servis kayıtlı kestirmeyi çalıştırınca son çalışma zamanını ve başarısız adımları kaydeder. */
     @Test public void runServiceRecordsLastRun() throws Exception {
         Auto.save(app, new JSONArray().put(Auto.make(1, "Sabah", 9, 0, 1, "WAIT:bozuk")));
         RunService s = org.robolectric.Robolectric.buildService(RunService.class).create().get();
@@ -139,6 +158,7 @@ public class StepsTest {
         assertEquals("[\"WAIT:bozuk\"]", Auto.find(app, 1).optJSONArray("failed").toString());
     }
 
+    /** Ana ekran kısayolu kestirmeyi başlatıp kapanır; silinmiş kestirmeyi çalıştırmaz. */
     @Test public void runActivityStartsSavedShortcutAndCloses() {
         Auto.save(app, new JSONArray().put(Auto.make(1, "Sabah", 9, 0, 1, "WIFI_ON")));
         RunActivity a = org.robolectric.Robolectric.buildActivity(RunActivity.class,
@@ -152,6 +172,7 @@ public class StepsTest {
         assertNull("silinmiş kestirme çalışmaz", shadowOf(gone).getNextStartedService());
     }
 
+    /** Yalnız "bitince bildirim göster" seçili kestirme bittiğinde bildirim gelir. */
     @Test public void runServiceNotifiesWhenShortcutAsksTo() throws Exception {
         Auto.save(app, new JSONArray()
                 .put(Auto.make(1, "Sabah", 9, 0, 1, "VIBRATE:1").put("notify", true))
@@ -175,6 +196,7 @@ public class StepsTest {
         return r;
     }
 
+    /** Bluetooth aç/kapat adımları Bluetooth'u değiştirir. */
     @Test public void bluetoothOnOff() throws Exception {
         android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
         Steps.step(app, "BT_ON");
@@ -183,6 +205,7 @@ public class StepsTest {
         assertFalse(bt.isEnabled());
     }
 
+    /** Fener, flaşı olan kamerada açılıp kapanır. */
     @Test public void flashlightOnOffUsesCameraWithFlash() throws Exception {
         android.hardware.camera2.CameraManager cm = app.getSystemService(android.hardware.camera2.CameraManager.class);
         android.hardware.camera2.CameraCharacteristics noFlash = org.robolectric.shadows.ShadowCameraCharacteristics.newCameraCharacteristics();
@@ -196,6 +219,7 @@ public class StepsTest {
         assertFalse(shadowOf(cm).getTorchMode("arka"));
     }
 
+    /** Rahatsız Etmeyin açılınca öncelikli moda, kapanınca tümüne döner. */
     @Test public void doNotDisturbOnOff() throws Exception {
         android.app.NotificationManager nm = app.getSystemService(android.app.NotificationManager.class);
         shadowOf(nm).setNotificationPolicyAccessGranted(true);
@@ -205,6 +229,7 @@ public class StepsTest {
         assertEquals(android.app.NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter());
     }
 
+    /** Zil modu normal, titreşim ve sessize alınabilir. */
     @Test public void ringerModes() throws Exception {
         android.media.AudioManager am = app.getSystemService(android.media.AudioManager.class);
         Steps.step(app, "RINGER:SILENT");
@@ -215,6 +240,7 @@ public class StepsTest {
         assertEquals(android.media.AudioManager.RINGER_MODE_NORMAL, am.getRingerMode());
     }
 
+    /** Ses seviyesi, en yüksek seviyenin yüzdesi olarak ayarlanır. */
     @Test public void volumeIsPercentOfMax() throws Exception {
         android.media.AudioManager am = app.getSystemService(android.media.AudioManager.class);
         int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
@@ -228,6 +254,7 @@ public class StepsTest {
         assertEquals(max, am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));
     }
 
+    /** Parlaklık (elle moda alınarak) ve ekran zaman aşımı ayarlanır. */
     @Test public void brightnessAndTimeout() throws Exception {
         android.content.ContentResolver cr = app.getContentResolver();
         Steps.step(app, "BRIGHTNESS:100");
@@ -240,6 +267,7 @@ public class StepsTest {
         assertEquals(30000, android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_OFF_TIMEOUT));
     }
 
+    /** Medya kontrolü doğru medya tuşuna basar. */
     @Test public void mediaKeys() throws Exception {
         android.media.AudioManager am = app.getSystemService(android.media.AudioManager.class);
         Steps.step(app, "MEDIA:PLAY_PAUSE");
@@ -253,6 +281,7 @@ public class StepsTest {
         assertEquals(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, ev.get(4).getKeyCode());
     }
 
+    /** Bağlantı aç, adresi görüntüleme Intent'iyle açar. */
     @Test public void openLink() throws Exception {
         Steps.step(app, "URL:https://teams.microsoft.com/l/meetup");
         Intent i = shadowOf(app).getNextStartedActivity();
@@ -260,6 +289,7 @@ public class StepsTest {
         assertEquals("https://teams.microsoft.com/l/meetup", i.getDataString());
     }
 
+    /** Bildirim göster, verilen başlıkla bildirim çıkarır. */
     @Test public void showNotification() throws Exception {
         Steps.step(app, "NOTIFY:Mesai bitti: çıkış yap"); // metinde ':' olabilir
         java.util.List<android.app.Notification> all = shadowOf(app.getSystemService(android.app.NotificationManager.class)).getAllNotifications();
@@ -268,6 +298,7 @@ public class StepsTest {
         assertEquals(R.drawable.ic_notify, all.get(0).getSmallIcon().getResId());
     }
 
+    /** Titret, verilen süre kadar titretir. */
     @Test public void vibrate() throws Exception {
         android.os.Vibrator v = app.getSystemService(android.os.Vibrator.class);
         Steps.step(app, "VIBRATE:2");
@@ -275,6 +306,7 @@ public class StepsTest {
         assertEquals(2000, shadowOf(v).getMilliseconds());
     }
 
+    /** Her adım kodunun Türkçe ve İngilizce adı var. */
     @Test public void everyStepCodeHasLabelInBothLanguages() {
         // Parametresiz her kodun seçicide okunur bir adı olmalı; ham kod görünmemeli.
         String[] labels = app.getResources().getStringArray(R.array.step_types);
@@ -282,11 +314,13 @@ public class StepsTest {
         for (int i = 0; i < labels.length; i++) assertNotEquals(Steps.STEP_CODES[i], labels[i]);
     }
 
+    /** Bozuk parametreli adım metni çökmeden ham metni gösterir. */
     @Test public void brokenParametersDoNotCrashLabels() {
         assertEquals("VOLUME:x", Steps.label(app, "VOLUME:x"));
         assertEquals("BRIGHTNESS:abc", Steps.label(app, "BRIGHTNESS:abc"));
     }
 
+    /** Parametreli adımların ekranda görünen metinleri. */
     @Test public void labels() {
         installLauncherApp("com.ornek", "Örnek");
         assertEquals("Wi-Fi aç", Steps.label(app, "WIFI_ON"));

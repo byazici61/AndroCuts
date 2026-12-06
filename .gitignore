@@ -1,3 +1,4 @@
+# .gitignore — Depoya girmemesi gereken dosyalar: derleme çıktıları, yerel SDK yolu, IDE ve macOS dosyaları.
 build/
 app/build/
 .gradle/

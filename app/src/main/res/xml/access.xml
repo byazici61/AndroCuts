@@ -1,3 +1,5 @@
+<!-- ClickService erişilebilirlik servisinin ayarları: pencere değişikliklerini dinler ve ekran içeriğini okuyabilir
+     ("Durmaya zorla", "Tümünü kapat" düğmelerini bulmak için). Açıklama metni access_desc. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"

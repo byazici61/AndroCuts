@@ -1,4 +1,8 @@
+// settings.gradle — Eklenti ve bağımlılıkların indirileceği depolar, proje adı ve dahil edilen modül (:app).
+// Gradle eklentilerinin (Android eklentisi) indirileceği depolar
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+// Kütüphanelerin (JUnit, Robolectric) indirileceği depolar
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "AndroCuts"
+// Tek modül: uygulamanın kendisi
 include ':app'

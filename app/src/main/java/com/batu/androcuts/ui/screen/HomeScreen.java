@@ -1,3 +1,4 @@
+// HomeScreen.java — Ana sayfa: başlık ve ayarlar dişlisi, kestirme kartları listesi, boşken ipucu, "+" butonu.
 package com.batu.androcuts.ui.screen;
 
 import android.graphics.Typeface;
@@ -11,13 +12,19 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Ana sayfa: başlık + ayarlar paneli, kestirme listesi, yeni ekleme butonu. */
 public class HomeScreen extends Screen {
+    /** list: kart listesi; empty: hiç kestirme yokken gösterilen ipucu. */
     private LinearLayout list, empty;
+    /** Dişliyle açılan ayarlar paneli. */
     private SettingsDrawer settings;
+    /** Başlıktaki ayarlar dişlisi. */
     private ImageView gear;
+    /** Dişlinin köşesindeki kırmızı nokta: görülmemiş eksik izin varsa görünür. */
     private View dot;
 
+    /** Görünüm build() ile kurulur, veri onResume() ile doldurulur. */
     public HomeScreen(MainActivity act) { super(act); }
 
+    /** Başlık, liste, boş durum, + butonu ve en üstte ayarlar panelinden oluşan sayfayı kurar. */
     @Override public View build() {
         LinearLayout root = vbox(act);
         root.setPadding(dp(act, 16), dp(act, 8), dp(act, 16), dp(act, 96)); // altta yuvarlak butona yer
@@ -75,6 +82,7 @@ public class HomeScreen extends Screen {
         return box;
     }
 
+    /** Ayarlar paneli açıksa geri tuşu yalnız paneli kapatır. */
     @Override public boolean onBack() {
         if (!settings.isOpen()) return false;
         settings.close();
@@ -85,6 +93,7 @@ public class HomeScreen extends Screen {
     @Override public void onSave(android.os.Bundle out) { out.putBoolean("settingsOpen", settings.isOpen()); }
     @Override public void onRestore(android.os.Bundle in) { if (in.getBoolean("settingsOpen")) { settings.open(false); updateDot(); } }
 
+    /** Dişlideki kırmızı noktayı ve ekran okuyucu durumunu eksik izinlere göre günceller. */
     private void updateDot() {
         boolean show = Perms.unseen(act);
         dot.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -92,6 +101,7 @@ public class HomeScreen extends Screen {
             gear.setStateDescription(show ? act.getString(R.string.settings_attention) : null);
     }
 
+    /** Kestirmeleri yeniden okuyup kartları baştan kurar. */
     @Override public void onResume() {
         updateDot();
         list.removeAllViews();

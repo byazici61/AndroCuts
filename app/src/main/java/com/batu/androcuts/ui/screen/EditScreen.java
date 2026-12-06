@@ -1,3 +1,5 @@
+// EditScreen.java — Kestirme ekleme/düzenleme sayfası: isim, saat, günler ya da tarih, sıralanabilir adımlar,
+// bitince bildirim seçeneği, Kaydet ve hemen çalıştır (▶). Geri tuşu kaydetmeden çıkar.
 package com.batu.androcuts.ui.screen;
 
 import android.graphics.Typeface;
@@ -19,16 +21,22 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Kestirme ekleme / düzenleme sayfası. src null ise yeni kestirme. Geri tuşu = vazgeç. */
 public class EditScreen extends Screen {
+    /** Düzenlenen kestirme; yeni kestirmede null. */
     private final JSONObject src;
+    /** Formdaki isim (yazıldıkça güncellenir). */
     private String name;
+    /** Seçili saat, dakika ve gün maskesi. */
     private int h, m, days;
     private String date; // tek seferlik tarih (yyyy-MM-dd); boşsa günlere göre tekrarlar
     private boolean notifyDone; // kestirme bitince bildirim
+    /** Formdaki adımlar, sırasıyla (kaydedilene kadar yalnız burada). */
     private final List<String> steps = new ArrayList<>();
+    /** Adım satırlarının kartı; her değişiklikte renderSteps() yeniden doldurur. */
     private LinearLayout stepBox;
     private View saveBtn, runBtn; // isim ve en az bir adım yokken pasif
     private int dragging = -1; // sürüklenen adımın o anki sırası
 
+    /** src verilirse onun değerleriyle, yoksa varsayılanlarla (09:00, hafta içi) başlar. */
     public EditScreen(MainActivity act, JSONObject src) {
         super(act);
         this.src = src;
@@ -41,6 +49,7 @@ public class EditScreen extends Screen {
         if (src != null) { JSONArray s = src.optJSONArray("steps"); for (int i = 0; i < s.length(); i++) steps.add(s.optString(i)); }
     }
 
+    /** Sayfayı kurar: kaydırılan form + altta sabit bildirim seçeneği ve Kaydet. */
     @Override public View build() {
         LinearLayout root = vbox(act);
         root.setPadding(dp(act, 16), dp(act, 8), dp(act, 16), dp(act, 24));
@@ -165,8 +174,10 @@ public class EditScreen extends Screen {
         return page;
     }
 
+    /** Seçili saatin "09:00" biçimi. */
     private String hm() { return String.format(Locale.ROOT, "%02d:%02d", h, m); }
 
+    /** Kaydetmeye hazır mı: isim dolu ve en az bir adım var. */
     private boolean complete() { return !name.trim().isEmpty() && !steps.isEmpty(); }
 
     /** Kaydet ve ▶ yalnızca isim ve en az bir adım varken etkin. */
@@ -175,6 +186,7 @@ public class EditScreen extends Screen {
         for (View b : new View[]{saveBtn, runBtn}) { b.setEnabled(complete()); b.setAlpha(complete() ? 1f : 0.4f); }
     }
 
+    /** Adım satırlarını baştan kurar: tutamak, sıra numarası, metin, sil butonu ve erişilebilir yukarı/aşağı eylemleri. */
     private void renderSteps() {
         updateActions();
         stepBox.removeAllViews();
@@ -225,6 +237,7 @@ public class EditScreen extends Screen {
         }
     }
 
+    /** Adımı from sırasından to sırasına taşır. */
     private void move(int from, int to) {
         steps.add(to, steps.remove(from));
         renderSteps();
@@ -258,6 +271,7 @@ public class EditScreen extends Screen {
         toast(act, act.getString(R.string.running, name.trim()));
     }
 
+    /** Formu kaydeder (yeni ya da mevcut), listeye döner ve gerekirse pil izni ister. */
     private void save() {
         if (!complete()) return;
         String n = name.trim();

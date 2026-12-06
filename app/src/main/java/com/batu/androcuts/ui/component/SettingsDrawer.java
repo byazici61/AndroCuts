@@ -1,3 +1,5 @@
+// SettingsDrawer.java — Ana sayfada dişliyle sağdan açılan ayarlar paneli:
+// dil, tema, yedek (dışa/içe aktar) ve izinlerin durumu.
 package com.batu.androcuts.ui.component;
 
 import android.app.Activity;
@@ -12,14 +14,21 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Sağdan kayarak açılan ayarlar paneli: dil ve tema. Seçim kaydedilir, Activity yeniden kurulur. */
 public class SettingsDrawer extends FrameLayout {
+    /** Açılma/kapanma animasyon süresi (ms). */
     private static final int DURATION = 250;
     public static final int EXPORT = 41, IMPORT = 42; // startActivityForResult istek kodları
+    /** Panelin arkasını karartan perde; dokununca paneli kapatır. */
     private final View scrim;
+    /** panel: içerik kutusu; perms: her açılışta yeniden doldurulan izin satırları. */
     private final LinearLayout panel, perms;
+    /** Sağdan kayan, paneli kaydırılabilir taşıyan görünüm. */
     private ScrollView sheet;
+    /** Panel genişliği: en fazla 340dp ya da ekranın %85'i. */
     private final int width;
+    /** Panel şu an açık mı. */
     private boolean open;
 
+    /** Paneli kapalı (GONE) olarak kurar; dil/tema seçimi Activity'yi yeniden kurar. */
     public SettingsDrawer(Activity act) {
         super(act);
         setVisibility(GONE);
@@ -111,8 +120,10 @@ public class SettingsDrawer extends FrameLayout {
         }
     }
 
+    /** Panel açık mı (geri tuşu ve durum saklama için). */
     public boolean isOpen() { return open; }
 
+    /** Paneli açar ve izinleri yeniden okur; animate=false ise anında (Activity yeniden kurulduktan sonra). */
     public void open(boolean animate) {
         open = true;
         renderPerms();
@@ -125,6 +136,7 @@ public class SettingsDrawer extends FrameLayout {
         sheet.animate().translationX(0).setDuration(DURATION).setInterpolator(new DecelerateInterpolator()).start();
     }
 
+    /** Paneli animasyonla kapatır; kapalıysa bir şey yapmaz. */
     public void close() {
         if (!open) return;
         open = false;

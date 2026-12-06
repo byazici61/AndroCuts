@@ -1,3 +1,5 @@
+// ShortcutCard.java — Ana sayfadaki tek kestirme kartı: saat, ad, günler, adımlar, son çalışma/atlama durumu
+// ve aç/kapa anahtarı. Dokununca düzenleme açılır, uzun basınca menü (atla, ana ekrana ekle, sil).
 package com.batu.androcuts.ui.component;
 
 import android.app.AlertDialog;
@@ -13,6 +15,7 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Tek kestirme kartı: saat, ad, günler, adımlar, aç/kapa anahtarı. Dokun: düzenle, uzun bas: sil (sola kaydırma SwipeToDelete ile). */
 public class ShortcutCard extends LinearLayout {
+    /** o: kestirme verisi; onChanged: veri değişince listeyi tazeler; onEdit: karta dokununca düzenleme sayfasını açar. */
     public ShortcutCard(Context c, JSONObject o, Runnable onChanged, OnClickListener onEdit) {
         super(c);
         int id = o.optInt("id");
@@ -64,7 +67,9 @@ public class ShortcutCard extends LinearLayout {
         this.o = o; this.onChanged = onChanged;
     }
 
+    /** Kartın gösterdiği kestirme (menü ve silme için). */
     private final JSONObject o;
+    /** Atlama ya da silmeden sonra ana sayfanın listeyi yeniden kurması için. */
     private final Runnable onChanged;
 
     /** Uzun basınca: bir sonrakini atla / geri al, ana ekrana ekle, sil. */

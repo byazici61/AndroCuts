@@ -1,5 +1,6 @@
 <resources>
     <!-- Açık tema; koyu karşılığı values-night/styles.xml. Hangisinin kullanılacağını AppPrefs.wrap seçer. -->
+    <!-- Uygulama teması: renkler colors.xml'den; durum ve gezinme çubuğu sayfa zeminiyle aynı -->
     <style name="Tema" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
@@ -13,6 +14,7 @@
         <item name="android:textColorSecondary">@color/soluk</item>
         <item name="android:alertDialogTheme">@style/TemaDialog</item>
     </style>
+    <!-- Uyarı/seçim pencerelerinin teması (kart zemini, vurgu rengi) -->
     <style name="TemaDialog" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
         <item name="android:colorBackground">@color/kart</item>
         <item name="android:colorAccent">@color/vurgu</item>

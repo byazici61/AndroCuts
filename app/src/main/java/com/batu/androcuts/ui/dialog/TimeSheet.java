@@ -1,3 +1,4 @@
+// TimeSheet.java — Düzenleme sayfasında saat kartına dokununca alttan açılan, iki çarklı saat seçici.
 package com.batu.androcuts.ui.dialog;
 
 import android.content.Context;
@@ -12,14 +13,18 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Alttan açılan saat seçici: saat ve dakika için iki kaydırmalı çark, ortadaki satır vurgulu bant içinde. */
 public class TimeSheet extends Sheet {
+    /** Tamam'a basınca seçilen saat ve dakika bildirilir. */
     public interface Picked { void on(int h, int m); }
 
+    /** Saat (0-23) ve dakika (0-59) çarkları. */
     public final NumberPicker hours, minutes;
 
+    /** h, m: açılışta gösterilecek saat; cb: Tamam'da seçilen saat. */
     public TimeSheet(Context c, int h, int m, Picked cb) {
         this(c, h, m, cb, new NumberPicker[2]);
     }
 
+    /** w: Tamam'da okunacak çarklar (üst sınıfın kurucusuna geçebilmek için dizi). */
     private TimeSheet(Context c, int h, int m, Picked cb, NumberPicker[] w) {
         super(c, c.getString(R.string.time), () -> cb.on(w[0].getValue(), w[1].getValue()));
         hours = w[0] = wheel(c, 23, h);
@@ -47,6 +52,7 @@ public class TimeSheet extends Sheet {
         addButtons();
     }
 
+    /** 0..max arası, iki haneli, başa saran çark. */
     private static NumberPicker wheel(Context c, int max, int value) {
         NumberPicker p = new NumberPicker(c);
         p.setMinValue(0);

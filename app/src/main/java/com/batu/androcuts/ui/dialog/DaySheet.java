@@ -1,3 +1,5 @@
+// DaySheet.java — Düzenleme sayfasında günler kartına dokununca alttan açılan gün seçici;
+// ayrıca "Belirli bir tarihte…" ile tek seferlik tarih seçtirir.
 package com.batu.androcuts.ui.dialog;
 
 import android.content.Context;
@@ -9,19 +11,25 @@ import static com.batu.androcuts.ui.Ui.*;
 
 /** Alttan açılan gün seçici: her gün için onay kutusu, üstte seçime göre canlı özet (Hafta içi, Hafta sonu…). days: bit0 = Pazartesi … bit6 = Pazar. */
 public class DaySheet extends Sheet {
+    /** Tamam'a basınca seçilen gün maskesi bildirilir. */
     public interface Picked { void on(int days); }
     /** Tek seferlik tarih seçilince: date yyyy-MM-dd. */
     public interface PickedDate { void on(String date); }
 
+    /** Pazartesi'den Pazar'a gün onay kutuları (testler de buradan erişir). */
     public final CheckBox[] boxes = new CheckBox[7];
+    /** Panelde o an işaretli günlerin maskesi. */
     private int days;
 
+    /** "Belirli bir tarihte…" butonu: tarih seçiciyi açar. */
     public final TextView dateBtn;
 
+    /** initial: açılışta işaretli günler; cb: Tamam'da günler; onDate: tarih seçilince. */
     public DaySheet(Context c, int initial, Picked cb, PickedDate onDate) {
         this(c, initial, cb, onDate, new int[1]);
     }
 
+    /** cur: Tamam'a basıldığında okunacak güncel seçim (üst sınıfın kurucusuna geçebilmek için dizi). */
     private DaySheet(Context c, int initial, Picked cb, PickedDate onDate, int[] cur) {
         super(c, c.getString(R.string.days), () -> cb.on(cur[0]));
         days = cur[0] = initial;

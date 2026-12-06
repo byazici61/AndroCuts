@@ -1,3 +1,5 @@
+// Screen.java — Uygulamadaki her sayfanın taban sınıfı. MainActivity sayfaları yığında tutar ve
+// yaşam döngüsünü (build, onResume, onBack, onSave/onRestore) bu sınıf üzerinden çağırır.
 package com.batu.androcuts.ui;
 
 import android.os.Bundle;
@@ -6,8 +8,10 @@ import com.batu.androcuts.MainActivity;
 
 /** Bir sayfa. Yeni sayfa: bu sınıftan türet, MainActivity.open(new XScreen(act)) ile aç; geri tuşu kapatır. */
 public abstract class Screen {
+    /** Sayfanın bağlı olduğu Activity: başka sayfa açmak, metin ve servis almak için. */
     protected final MainActivity act;
 
+    /** Alt sınıflar Activity'yi verir; görünüm build() çağrılınca kurulur. */
     protected Screen(MainActivity act) { this.act = act; }
 
     /** Sayfanın görünümünü kurar; her gösterimde yeniden çağrılır. */

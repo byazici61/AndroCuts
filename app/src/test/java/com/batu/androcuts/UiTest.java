@@ -1,3 +1,6 @@
+// UiTest.java — Ekran testleri: kullanıcının yapabildiği her eylem (listeleme, çalıştırma, aç/kapa, kaydırıp silme,
+// uzun basma menüsü, ekleme, düzenleme, saat/gün/tarih seçimi, adım seçici, sıralama, geri) ve sayfa geçişleri.
+// Sondaki yardımcılar (click, byText, byDesc, all…) diğer test dosyalarında da kullanılır.
 package com.batu.androcuts;
 
 import static org.junit.Assert.*;
@@ -28,16 +31,19 @@ public class UiTest {
     ActivityController<MainActivity> ctl;
     MainActivity act;
 
+    /** Her testte iki örnek kestirme ve açılmış ana sayfa. */
     @Before public void setUp() {
         ClickService.instance = null;
         StoreTest.seed(RuntimeEnvironment.getApplication(), "Mesai başı", "Mesai sonu");
         ctl = Robolectric.buildActivity(MainActivity.class).setup();
         act = ctl.get();
     }
+    /** Testin kurduğu sahte erişilebilirlik servisini bırakır. */
     @After public void tearDown() { ClickService.instance = null; }
 
     // --- Ana sayfa ---
 
+    /** Liste boşken ortada ipucu görünür, kart olmaz. */
     @Test public void emptyHomeShowsHint() {
         assertNull(visible(byText(page(), "Henüz kestirme yok")));
         Auto.save(act, new JSONArray());
@@ -46,13 +52,16 @@ public class UiTest {
         assertEquals(0, all(page(), ShortcutCard.class).size());
     }
 
+    /** Görünür (ekranda gösterilen) ise kendisi, değilse null. */
     static View visible(View v) { return v != null && v.isShown() ? v : null; }
 
+    /** Ana sayfa her kestirme için bir kart gösterir. */
     @Test public void homeListsShortcuts() {
         assertEquals(2, all(page(), ShortcutCard.class).size());
         assertNotNull(byText(page(), "Mesai başı · Hafta içi"));
     }
 
+    /** Düzenleme başlığındaki ▶ ekrandaki (kaydedilmemiş) adımları çalıştırır. */
     @Test public void runButtonInEditHeaderRunsStepsOnScreen() {
         assertNull("ana ekran kartlarında çalıştır butonu yok", byDesc(page(), "Şimdi çalıştır"));
         click(all(page(), ShortcutCard.class).get(0));
@@ -65,6 +74,7 @@ public class UiTest {
         assertEquals(expected.toString(), i.getStringExtra("steps"));
     }
 
+    /** Anahtar kestirmeyi kapatır, listeyi yeniden kurmaz, saat soluklaşır. */
     @Test public void switchDisablesShortcut() {
         ShortcutCard card = all(page(), ShortcutCard.class).get(0);
         click(all(page(), Switch.class).get(0));
@@ -75,6 +85,7 @@ public class UiTest {
         assertEquals("saat soluklaşır", act.getColor(R.color.soluk), byText(page(), "09:00").getCurrentTextColor());
     }
 
+    /** Sayfa geçiş animasyonu bitince sayfa tam görünür ve yerinde. */
     @Test public void pageTransitionsEndFullyVisible() {
         click(all(page(), ShortcutCard.class).get(0));
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400));
@@ -87,6 +98,7 @@ public class UiTest {
         assertNotNull(byText(page(), "Mesai başı · Hafta içi"));
     }
 
+    /** Kart sola kaydırılınca çöp kutusu çıkar, onayla siler; küçük titreme açmaz. */
     @Test public void swipeLeftRevealsTrashThatDeletesAfterConfirm() {
         SwipeToDelete row = all(page(), SwipeToDelete.class).get(0);
         View trash = byDesc(row, "Sil");
@@ -119,6 +131,7 @@ public class UiTest {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300));
     }
 
+    /** Satırın sol üstüne kısa dokunuş taklidi. */
     void tapCard(View row) {
         long t = android.os.SystemClock.uptimeMillis();
         row.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 20, 20, 0));
@@ -126,6 +139,7 @@ public class UiTest {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300));
     }
 
+    /** Uzun basma menüsünden Sil onay ister; vazgeçilirse silmez. */
     @Test public void longPressDeletesAfterConfirm() {
         all(page(), ShortcutCard.class).get(0).performLongClick();
         idle();
@@ -141,6 +155,7 @@ public class UiTest {
         assertEquals(1, all(page(), ShortcutCard.class).size());
     }
 
+    /** Uzun basma menüsünden bir sonrakini atla ve geri al. */
     @Test public void longPressSkipsNextRunAndUndoes() {
         all(page(), ShortcutCard.class).get(0).performLongClick();
         idle();
@@ -152,6 +167,7 @@ public class UiTest {
         assertNull(byText(page(), "Bir sonraki çalışma atlanacak"));
     }
 
+    /** Ana ekrana ekle kısayol ister; başlatıcı desteklemiyorsa uyarı verir. */
     @Test public void longPressPinsToHomeScreen() {
         android.content.pm.ShortcutManager sm = act.getSystemService(android.content.pm.ShortcutManager.class);
         shadowOf(sm).setIsRequestPinShortcutSupported(false);
@@ -168,12 +184,14 @@ public class UiTest {
         assertEquals(1, s.getIntent().getIntExtra("id", -1));
     }
 
+    /** Kart son çalışmayı ve başarısız adımları gösterir. */
     @Test public void cardShowsLastRunAndFailures() {
         Auto.update(act, 1, x -> x.put("lastRun", 1).put("failed", new JSONArray().put("WIFI_ON")));
         ctl.pause().resume();
         assertNotNull(byText(page(), null, "başarısız: Wi-Fi aç"));
     }
 
+    /** Belirli bir tarih seçilince kestirme tek seferlik olur; günler yeniden seçilince tarih kalkar. */
     @Test public void pickSpecificDateMakesOneOffShortcut() {
         click(all(page(), ShortcutCard.class).get(0));
         click(byText(page(), "Hafta içi").getParent());
@@ -195,6 +213,7 @@ public class UiTest {
         assertEquals("", Auto.find(act, 1).optString("date"));
     }
 
+    /** İzin isteyen adım eklenince eksik izin için açıklamalı soru çıkar. */
     @Test public void addingStepAsksForItsMissingPermission() {
         click(byDesc(page(), "Yeni kestirme"));
         pickStep("Wi-Fi aç");
@@ -214,6 +233,7 @@ public class UiTest {
 
     // --- Ekleme / düzenleme sayfası ---
 
+    /** Döndürmede açık form ve girilen bilgiler kaybolmaz. */
     @Test public void rotatingKeepsOpenFormAndItsInput() {
         click(byDesc(page(), "Yeni kestirme"));
         name("Sabah"); pickStep("Wi-Fi aç");
@@ -226,6 +246,7 @@ public class UiTest {
         assertNotNull(byText(page(), "Wi-Fi aç"));
     }
 
+    /** "Bitince bildirim göster" kaydedilir ve ▶ ile çalıştırmaya da geçer. */
     @Test public void notifyWhenRunIsSavedAndPassedToRunNow() {
         click(byDesc(page(), "Yeni kestirme"));
         name("Sabah"); pickStep("Wi-Fi aç");
@@ -242,6 +263,7 @@ public class UiTest {
         assertTrue("düzenlerken seçili gelir", ((CheckBox) byText(page(), "Kestirme çalıştığında bildirim göster")).isChecked());
     }
 
+    /** Kaydet çubuğu kaydırılan içeriğin dışında, hep altta. */
     @Test public void saveBarStaysOutsideScrollingContent() {
         click(byDesc(page(), "Yeni kestirme"));
         for (View v : new View[]{byText(page(), "Kaydet"), byText(page(), "Kestirme çalıştığında bildirim göster")})
@@ -249,6 +271,7 @@ public class UiTest {
                 assertFalse("alt çubuk kaymamalı", p instanceof ScrollView);
     }
 
+    /** Kaydet ve ▶ yalnız isim ve en az bir adım varken etkin. */
     @Test public void saveAndRunNeedNameAndAStep() {
         click(byDesc(page(), "Yeni kestirme"));
         assertNotNull(byText(page(), "Yeni kestirme"));
@@ -268,10 +291,13 @@ public class UiTest {
         assertFalse("isimsiz", save.isEnabled());
     }
 
+    /** Formdaki isim kutusuna yazar. */
     void name(String s) { all(page(), EditText.class).get(0).setText(s); }
 
+    /** Formdaki tüm "Wi-Fi aç" adımlarını siler. */
     void steps0() { while (byDesc(page(), "Adımı sil: Wi-Fi aç") != null) click(byDesc(page(), "Adımı sil: Wi-Fi aç")); }
 
+    /** + butonuyla eklenen kestirme varsayılanları (09:00, hafta içi) alır. */
     @Test public void fabAddsNewShortcutWithDefaults() {
         click(byDesc(page(), "Yeni kestirme"));
         name("Sabah"); pickStep("Wi-Fi aç");
@@ -284,6 +310,7 @@ public class UiTest {
         assertEquals("[\"WIFI_ON\"]", o.optJSONArray("steps").toString());
     }
 
+    /** Düzenleme: ad, saat, gün, sıra değiştirme, adım silme ve kaydetme. */
     @Test public void editRenameTimeDaysReorderDeleteAndSave() throws Exception {
         click(all(page(), ShortcutCard.class).get(0));
         assertNotNull(byText(page(), "Kestirmeyi düzenle"));
@@ -327,6 +354,7 @@ public class UiTest {
         assertEquals(new JSONArray().put("OPEN:com.microsoft.teams").put("SCREEN_ON").toString(), o.optJSONArray("steps").toString());
     }
 
+    /** Erişilebilir yukarı/aşağı eylemleri uçlarda sunulmaz. */
     @Test public void moveUpAndEdgesHaveNoInvalidMoves() {
         click(all(page(), ShortcutCard.class).get(0));
         View first = (View) byText(page(), "Wi-Fi aç").getParent();
@@ -337,6 +365,7 @@ public class UiTest {
         assertEquals("SCREEN_ON", Auto.find(act, 1).optJSONArray("steps").optString(0));
     }
 
+    /** Geri tuşu formdaki değişiklikleri kaydetmeden çıkar. */
     @Test public void backDiscardsChanges() {
         click(all(page(), ShortcutCard.class).get(0));
         all(page(), EditText.class).get(0).setText("Kaydedilmeyecek");
@@ -349,6 +378,7 @@ public class UiTest {
         assertEquals(2, all(page(), ShortcutCard.class).size());
     }
 
+    /** Adım seçiciyle her adım türü eklenebilir. */
     @Test public void stepPickerAddsEveryStepType() {
         StepsTest.installLauncherApp("com.ornek", "Örnek");
         click(byDesc(page(), "Yeni kestirme"));
@@ -389,6 +419,7 @@ public class UiTest {
         assertEquals(expected.toString(), Auto.find(act, 3).optJSONArray("steps").toString());
     }
 
+    /** Seçicide her adım kodu bulunur. */
     @Test public void pickerCoversEveryStepCode() {
         // Seçicideki her satır bir adım ekler; yeni kod eklenip seçiciye bağlanmazsa bu test yakalar.
         StepsTest.installLauncherApp("com.ornek", "Örnek");
@@ -412,6 +443,7 @@ public class UiTest {
         }
     }
 
+    /** Seçici gruplu ve her kod tam bir grupta. */
     @Test public void pickerIsGroupedAndEveryCodeInExactlyOneGroup() {
         List<String> seen = new ArrayList<>();
         for (String[] g : StepPicker.GROUPS) seen.addAll(Arrays.asList(g));
@@ -435,6 +467,7 @@ public class UiTest {
         assertNotNull(byText(page(), "Wi-Fi kapat"));
     }
 
+    /** Seçicinin her alt penceresinde ← bir öncekine döner. */
     @Test public void everyFollowUpDialogHasBackToPrevious() {
         StepsTest.installLauncherApp("com.ornek", "Örnek");
         click(byDesc(page(), "Yeni kestirme"));
@@ -472,8 +505,10 @@ public class UiTest {
         assertTrue("başlığın altında ince çizgi yok", line != null && line.getLayoutParams().height > 0 && line.getLayoutParams().height <= 3);
     }
 
+    /** En son açılan (en üstteki) pencere. */
     AlertDialog top() { return ShadowAlertDialog.getLatestAlertDialog(); }
 
+    /** En üstteki penceredeki ← okuna basar. */
     void back() {
         AlertDialog d = top();
         click(byDesc(d.getWindow().getDecorView(), "Geri"));
@@ -481,8 +516,10 @@ public class UiTest {
         idle();
     }
 
+    /** En üstteki pencerenin seçeneklerini sırasıyla doğrular. */
     void assertItems(String... items) { assertEquals(Arrays.asList(items), Arrays.asList(shadowOf(top()).getItems())); }
 
+    /** Boş ya da geçersiz giriş adım eklemez. */
     @Test public void emptyOrInvalidInputsAddNothing() {
         click(byDesc(page(), "Yeni kestirme"));
         pickStep("Bekle"); type("");
@@ -512,6 +549,7 @@ public class UiTest {
         click(d.getButton(DialogInterface.BUTTON_POSITIVE));
     }
 
+    /** En üstteki pencerede adı verilen seçeneğe dokunur. */
     void pickItem(String label) {
         AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
         CharSequence[] items = shadowOf(d).getItems();
@@ -521,16 +559,20 @@ public class UiTest {
         idle();
     }
 
+    /** Ekranda görünen sayfanın kök görünümü. */
     View page() { return ((ViewGroup) act.findViewById(android.R.id.content)).getChildAt(0); }
 
+    /** Ana iş parçacığında bekleyen işleri (tıklama sonuçları, pencereler) çalıştırır. */
     static void idle() { shadowOf(Looper.getMainLooper()).idle(); }
 
+    /** Görünüme dokunur ve sonuçların işlenmesini bekler; görünüm yoksa test düşer. */
     static void click(Object v) {
         assertNotNull(v);
         ((View) v).performClick();
         idle();
     }
 
+    /** Metni tam eşleşen ilk TextView; yoksa null. */
     static TextView byText(View root, String exact) { return byText(root, exact, null); }
 
     /** exact verilirse tam eşleşen, yoksa contains içeren ilk TextView. */
@@ -542,11 +584,13 @@ public class UiTest {
         return null;
     }
 
+    /** Erişilebilirlik açıklaması (contentDescription) eşleşen ilk görünüm; yoksa null. */
     static View byDesc(View root, String desc) {
         for (View v : all(root, View.class)) if (desc.contentEquals(String.valueOf(v.getContentDescription()))) return v;
         return null;
     }
 
+    /** Ağaçtaki verilen türden tüm görünümler, yukarıdan aşağı sırayla. */
     static <T> List<T> all(View root, Class<T> type) {
         List<T> out = new ArrayList<>();
         Deque<View> q = new ArrayDeque<>(List.of(root));

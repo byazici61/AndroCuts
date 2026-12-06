@@ -1,16 +1,27 @@
 <resources>
     <!-- Açık tema. Koyu karşılıkları values-night/colors.xml'de. -->
+    <!-- Sayfa zemini -->
     <color name="bg">#F3F4F8</color>
+    <!-- Kart, panel ve pencere zemini -->
     <color name="kart">#FFFFFF</color>
+    <!-- Ana yazı rengi -->
     <color name="yazi">#1B1C21</color>
+    <!-- İkincil yazı (ipucu, açıklama, kapalı kestirme) -->
     <color name="soluk">#5F6270</color>
+    <!-- Vurgu: butonlar, seçili öğeler, açık anahtar -->
     <color name="vurgu">#3D4FA8</color>
     <color name="ikonZemin">#3D4FA8</color> <!-- koyu temada değişmez: ikon her yerde aynı görünsün -->
+    <!-- Vurgu renkli zemin üstündeki yazı/simge -->
     <color name="vurguUzeri">#FFFFFF</color>
+    <!-- Açık anahtarın yolu -->
     <color name="izAcik">#B9C2EC</color>
+    <!-- Kapalı anahtarın yolu ve panel tutamağı -->
     <color name="izKapali">#D9DBE3</color>
+    <!-- Ayarlar paneli açıkken arkayı karartan yarı saydam perde -->
     <color name="perde">#66000000</color>
+    <!-- Verilmiş izin işareti (✓) -->
     <color name="basari">#2E9E5B</color>
     <color name="tehlike">#D9443F</color>     <!-- silme alanı -->
+    <!-- Silme alanı üstündeki simge -->
     <color name="tehlikeUzeri">#FFFFFF</color>
 </resources>
