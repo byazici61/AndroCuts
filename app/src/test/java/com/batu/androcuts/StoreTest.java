@@ -84,6 +84,51 @@ public class StoreTest {
         assertEquals(1, shadowOf(am).getScheduledAlarms().size());
     }
 
+    @Test public void skipNextAndUndo() {
+        Auto.skipNext(app, 1, true);
+        assertTrue(Auto.skipping(Auto.find(app, 1)));
+        assertFalse(Auto.skipping(Auto.find(app, 2)));
+        Auto.skipNext(app, 1, false);
+        assertFalse(Auto.skipping(Auto.find(app, 1)));
+    }
+
+    @Test public void exportImportAddsCopiesWithNewIds() throws Exception {
+        String backup = Auto.export(app);
+        assertEquals(2, Auto.importJson(app, backup));
+        JSONArray a = Auto.load(app);
+        assertEquals(4, a.length()); // mevcutlar silinmez
+        assertEquals("Mesai başı", Auto.find(app, 3).optString("name"));
+        assertEquals(Auto.find(app, 1).optJSONArray("steps").toString(), Auto.find(app, 3).optJSONArray("steps").toString());
+    }
+
+    @Test public void importRejectsBadFileWithoutChanges() {
+        for (String bad : new String[]{"merhaba", "{}", "[{\"name\":\"x\"}]",
+                "[{\"name\":\"ok\",\"h\":9,\"m\":0,\"days\":1,\"steps\":[]},{\"name\":\"x\",\"h\":25,\"m\":0,\"days\":1,\"steps\":[]}]"}) {
+            try { Auto.importJson(app, bad); fail("kabul edildi: " + bad); } catch (JSONException expected) {}
+            assertEquals("hiçbiri eklenmez: " + bad, 2, Auto.load(app).length());
+        }
+    }
+
+    @Test public void deleteDisablesPinnedShortcut() throws Exception {
+        android.content.pm.ShortcutManager sm = app.getSystemService(android.content.pm.ShortcutManager.class);
+        shadowOf(sm).setIsRequestPinShortcutSupported(true);
+        assertTrue(Auto.pin(app, Auto.find(app, 1)));
+        assertEquals("cut-1", sm.getPinnedShortcuts().get(0).getId());
+        Auto.update(app, 1, x -> null);
+        // Robolectric devre dışı kısayolu getPinnedShortcuts'ta da döndürüyor; ayrı tuttuğu listeye bakılır
+        java.lang.reflect.Field f = org.robolectric.shadows.ShadowShortcutManager.class.getDeclaredField("disabledPinnedShortcuts");
+        f.setAccessible(true);
+        assertTrue("silinen kestirmenin kısayolu devre dışı", ((java.util.Map<?, ?>) f.get(null)).containsKey("cut-1"));
+    }
+
+    @Test public void lastRunText() throws Exception {
+        assertNull(Auto.lastRun(app, Auto.find(app, 1)));
+        JSONObject o = Auto.find(app, 1).put("lastRun", 1).put("failed", new JSONArray());
+        assertTrue(Auto.lastRun(app, o).startsWith("Son çalışma: "));
+        o.put("failed", new JSONArray().put("WIFI_ON"));
+        assertTrue(Auto.lastRun(app, o).endsWith(" · başarısız: Wi-Fi aç"));
+    }
+
     @Test public void bootReschedules() {
         new BootReceiver().onReceive(app, new android.content.Intent(android.content.Intent.ACTION_BOOT_COMPLETED));
         assertEquals(2, shadowOf(am).getScheduledAlarms().size());

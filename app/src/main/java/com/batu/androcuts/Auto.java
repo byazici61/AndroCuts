@@ -4,6 +4,9 @@ import android.app.*;
 import android.app.admin.DevicePolicyManager;
 import android.content.*;
 import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
 import android.bluetooth.BluetoothAdapter;
 import android.hardware.camera2.*;
 import android.media.AudioManager;
@@ -57,7 +60,11 @@ public class Auto {
                 JSONObject o = a.getJSONObject(i);
                 JSONObject n = o.getInt("id") == id ? ch.apply(o) : o;
                 if (n != null) out.put(n);
-                else c.getSystemService(AlarmManager.class).cancel(pending(c, id));
+                else {
+                    c.getSystemService(AlarmManager.class).cancel(pending(c, id));
+                    // ana ekrana eklenmiş kısayolu da devre dışı bırak: dokununca boşa çalışmasın
+                    c.getSystemService(ShortcutManager.class).disableShortcuts(java.util.List.of(shortcutId(id)));
+                }
             }
         } catch (JSONException e) { throw new RuntimeException(e); }
         save(c, out);
@@ -95,6 +102,83 @@ public class Auto {
         return -1;
     }
 
+    /** Tek seferlik tarih (date: yyyy-MM-dd) varsa yalnız o gün, yoksa günlere göre now'dan sonraki ilk zaman; yoksa -1. */
+    static long nextRun(JSONObject o, Calendar now) {
+        String date = o.optString("date");
+        if (date.isEmpty()) return next(now, o.optInt("h"), o.optInt("m"), o.optInt("days"));
+        try {
+            String[] d = date.split("-");
+            Calendar c = (Calendar) now.clone();
+            c.clear();
+            c.set(Integer.parseInt(d[0]), Integer.parseInt(d[1]) - 1, Integer.parseInt(d[2]), o.optInt("h"), o.optInt("m"));
+            return c.after(now) ? c.getTimeInMillis() : -1;
+        } catch (RuntimeException e) { return -1; } // bozuk tarih: hiç çalışmaz
+    }
+
+    /** "skip" bir sonraki çalışmanın zamanını tutar; o zaman gelince atlanıp sonrakine kurulur. */
+    static long scheduled(JSONObject o, Calendar now) {
+        long t = nextRun(o, now);
+        if (t > 0 && t == o.optLong("skip")) {
+            Calendar after = (Calendar) now.clone();
+            after.setTimeInMillis(t);
+            t = nextRun(o, after);
+        }
+        return t;
+    }
+
+    /** Bir sonraki çalışma atlanacak mı (kartta gösterilir). */
+    public static boolean skipping(JSONObject o) {
+        long t = nextRun(o, Calendar.getInstance());
+        return t > 0 && t == o.optLong("skip");
+    }
+
+    /** Bir sonraki çalışmayı atlar ya da (on=false) atlamayı geri alır. */
+    public static void skipNext(Context c, int id, boolean on) {
+        update(c, id, x -> on ? x.put("skip", nextRun(x, Calendar.getInstance())) : x.put("skip", 0));
+    }
+
+    static String shortcutId(int id) { return "cut-" + id; }
+
+    /** Kestirmeyi ana ekrana kısayol olarak ekletir; dokununca RunActivity onu çalıştırır. Başlatıcı desteklemiyorsa false. */
+    public static boolean pin(Context c, JSONObject o) {
+        ShortcutManager sm = c.getSystemService(ShortcutManager.class);
+        if (!sm.isRequestPinShortcutSupported()) return false;
+        Intent run = new Intent(RunActivity.ACTION).setClass(c, RunActivity.class).putExtra("id", o.optInt("id"));
+        return sm.requestPinShortcut(new ShortcutInfo.Builder(c, shortcutId(o.optInt("id")))
+                .setShortLabel(o.optString("name")).setIcon(Icon.createWithResource(c, R.mipmap.ic_launcher))
+                .setIntent(run).build(), null);
+    }
+
+    /** Kayıtlı kestirmeyi arka planda çalıştırır (kısayol, hızlı ayarlar kutucuğu). */
+    public static void start(Context c, int id) {
+        c.startForegroundService(new Intent(c, RunService.class).putExtra("id", id));
+    }
+
+    /** Yedek dosyasının içeriği: kestirme listesi. */
+    public static String export(Context c) {
+        try { return load(c).toString(2); } catch (JSONException e) { throw new RuntimeException(e); }
+    }
+
+    /** Yedekteki kestirmeleri mevcutların yanına yeni id'lerle ekler (hiçbir şey silinmez); eklenen sayıyı döner.
+     *  Dosya dışarıdan geldiği için önce hepsi doğrulanır: biri bozuksa hiçbiri eklenmez (JSONException). */
+    public static int importJson(Context c, String text) throws JSONException {
+        JSONArray in = new JSONArray(text), ok = new JSONArray();
+        for (int i = 0; i < in.length(); i++) {
+            JSONObject x = in.getJSONObject(i);
+            int h = x.getInt("h"), m = x.getInt("m"), days = x.getInt("days");
+            String name = x.getString("name").trim();
+            if (name.isEmpty() || h < 0 || h > 23 || m < 0 || m > 59 || days < 0 || days > 0b1111111) throw new JSONException("geçersiz kestirme " + i);
+            JSONArray st = x.getJSONArray("steps");
+            String[] steps = new String[st.length()];
+            for (int k = 0; k < steps.length; k++) steps[k] = st.getString(k);
+            JSONObject o = make(0, name, h, m, days, steps).put("enabled", x.optBoolean("enabled", true)).put("notify", x.optBoolean("notify"));
+            if (!x.optString("date").isEmpty()) o.put("date", x.getString("date"));
+            ok.put(o);
+        }
+        for (int i = 0; i < ok.length(); i++) add(c, ok.getJSONObject(i));
+        return ok.length();
+    }
+
     static PendingIntent pending(Context c, int id) {
         Intent i = new Intent(c, RunService.class).putExtra("id", id);
         return PendingIntent.getForegroundService(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -109,18 +193,31 @@ public class Auto {
             PendingIntent pi = pending(c, o.optInt("id"));
             am.cancel(pi);
             if (!o.optBoolean("enabled")) continue;
-            long t = next(Calendar.getInstance(), o.optInt("h"), o.optInt("m"), o.optInt("days"));
+            long t = scheduled(o, Calendar.getInstance());
             // setAlarmClock: Doze'da bile tam saatinde tetiklenir (durum çubuğunda alarm simgesi çıkar).
             if (t > 0) am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi);
         }
     }
 
-    static void run(Context c, JSONArray steps) throws InterruptedException {
+    /** Adımları sırayla çalıştırır; hata veren adımları döner (çalışma günlüğü için). */
+    static JSONArray run(Context c, JSONArray steps) throws InterruptedException {
+        JSONArray failed = new JSONArray();
         for (int i = 0; i < steps.length(); i++) {
             String s = steps.optString(i);
-            try { step(c, s); } catch (Exception e) { Log.e("AndroCuts", "adım başarısız: " + s, e); }
+            try { step(c, s); } catch (Exception e) { Log.e("AndroCuts", "adım başarısız: " + s, e); failed.put(s); }
             Thread.sleep(2000); // adımlar arası sistemin yetişmesi için
         }
+        return failed;
+    }
+
+    /** Kartta gösterilen son çalışma satırı; hiç çalışmadıysa null. */
+    public static String lastRun(Context c, JSONObject o) {
+        long t = o.optLong("lastRun");
+        if (t == 0) return null;
+        String when = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT,
+                c.getResources().getConfiguration().getLocales().get(0)).format(new java.util.Date(t));
+        JSONArray f = o.optJSONArray("failed");
+        return f == null || f.length() == 0 ? c.getString(R.string.last_run, when) : c.getString(R.string.last_run_failed, when, steps(c, f));
     }
 
     static void step(Context c, String s) throws Exception {
@@ -275,6 +372,19 @@ public class Auto {
             }
         } catch (RuntimeException e) { /* bozuk parametre: ham metni göster, liste çökmesin */ }
         return s;
+    }
+
+    /** Kartta ve formda gösterilen gün metni: tek seferlik tarih varsa o tarih, yoksa günler. */
+    public static String when(Context c, int d, String date) {
+        if (date == null || date.isEmpty()) return days(c, d);
+        try {
+            String[] p = date.split("-");
+            Calendar cal = Calendar.getInstance();
+            cal.clear();
+            cal.set(Integer.parseInt(p[0]), Integer.parseInt(p[1]) - 1, Integer.parseInt(p[2]));
+            return java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM,
+                    c.getResources().getConfiguration().getLocales().get(0)).format(cal.getTime());
+        } catch (RuntimeException e) { return date; }
     }
 
     public static String days(Context c, int d) {

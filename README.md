@@ -21,11 +21,16 @@ Uygulama boş gelir; örnek kullanım: hafta içi 09:00'da Wi-Fi'yi aç → ekra
   - N saniye bekle
 - Formun altında sabit duran "Kestirme çalıştığında bildirim göster" seçiliyse kestirme bitince "Kestirme çalıştı" bildirimi gelir.
 - Kaydet ve ▶, isim ve en az bir adım girilene kadar pasif. Düzenleme sayfasının başlığındaki ▶ ekrandaki adımları (kaydedilmemiş olsalar da) hemen çalıştırır; ana ekrandaki anahtarla kestirme açılıp kapatılır.
-- Karta dokununca düzenleme sayfası açılır (isim, saat ve günler alttan açılan seçicilerle, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır). Kart sola kaydırılınca çıkan çöp kutusuyla ya da uzun basarak, onaydan sonra silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
+- Karta dokununca düzenleme sayfası açılır (isim, saat ve günler alttan açılan seçicilerle, numaralı adımlar; adımlar basılı tutup sürüklenerek sıralanır). Kart sola kaydırılınca çıkan çöp kutusuyla ya da uzun basınca açılan menüden, onaydan sonra silinir. Yeni kestirme sağ alttaki **+** butonuyla eklenir.
+- Gün seçicideki "Belirli bir tarihte…" ile kestirme tekrarlamaz, yalnız seçilen gün çalışır; günler yeniden seçilince tarih kalkar.
+- Karta uzun basınca menü: **Bir sonrakini atla** (bir kez atlanır, sonra normal devam eder; kartta "Bir sonraki çalışma atlanacak" yazar, aynı menüden geri alınır), **Ana ekrana ekle** (dokununca kestirmeyi uygulamayı açmadan çalıştıran kısayol; kestirme silinince kısayol devre dışı kalır), **Sil**.
+- Hızlı ayarlar kutucuğu **Kestirme çalıştır**: bildirim panelindeki düzenleme ekranından eklenir; dokununca kestirme listesi açılır, seçilen hemen çalışır.
+- Kartta son çalışma zamanı görünür; hata veren adım varsa satır kırmızı olur ve adımlar yazılır (yalnız kayıtlı kestirmenin alarm, kısayol ya da kutucukla çalışması kaydedilir; düzenleme sayfasındaki ▶ kaydetmez).
 - Alarmlar Doze modunda da tam saatinde tetiklenir, telefon yeniden başlayınca kendiliğinden yeniden kurulur.
 - Sağ üstteki ⚙ ile sağdan açılan ayarlar paneli:
   - **Dil:** Sistem (Türkçe cihazda Türkçe, diğer dillerde İngilizce), Türkçe, English
   - **Tema:** Otomatik (sistemle aynı), Açık, Koyu
+  - **Yedek:** Dışa aktar, kestirmeleri seçilen JSON dosyasına yazar; İçe aktar, dosyadaki kestirmeleri mevcutların yanına ekler (hiçbiri silinmez, tekrar içe aktarmak kopya oluşturur). Dosyada bozuk bir kestirme varsa hiçbiri eklenmez.
   - **İzinler:** her iznin (erişilebilirlik dahil) verilip verilmediği ✓ / ✗ ile; panel her açılışta yeniden okur, eksik izne dokununca istenir. Görülmemiş eksik izin varsa ⚙ üzerinde kırmızı nokta çıkar; panel açılınca kalkar
 
 ## Kurulum
@@ -71,7 +76,8 @@ Kod değişikliklerini telefona yansıtmak için:
 - **Parlaklık / zaman aşımı:** `Settings.System`; parlaklık elle moda alınır.
 - **Medya:** `AudioManager.dispatchMediaKeyEvent` ile medya tuşu basılır.
 - **Uygulama kapatma:** `ClickService` (erişilebilirlik servisi) Ayarlar → Uygulama bilgisi ekranını açıp "Durmaya zorla" → "Tamam"a basar. Kapatma sırasında ekran birkaç saniye açılır.
-- **Saklama:** Kestirmeler `SharedPreferences` içinde JSON olarak tutulur.
+- **Saklama:** Kestirmeler `SharedPreferences` içinde JSON olarak tutulur (`date` tek seferlik tarih, `skip` atlanacak çalışmanın zamanı, `lastRun` / `failed` son çalışma).
+- **Kısayol ve kutucuk:** `ShortcutManager.requestPinShortcut` → görünmez `RunActivity`; `RunTile` (`TileService`) listeyi `showDialog` ile açar. İkisi de `RunService`'i kestirmenin id'siyle başlatır.
 
 ## Bilinen sınırlar
 
@@ -84,9 +90,9 @@ Kod değişikliklerini telefona yansıtmak için:
 
 ```
 app/src/main/java/com/batu/androcuts/
-  MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu), dil/tema uygulanması
+  MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu), dil/tema uygulanması, yedek dosyası okuma/yazma
   AppPrefs.java       Dil ve tema tercihleri; wrap() ile Activity/Service'e uygulanır
-  Auto.java           Saklama (load/save/add/update), zamanlama (next), adımlar, metin biçimleri
+  Auto.java           Saklama (load/save/add/update), yedek (export/importJson), zamanlama (next, tarih, atlama), kısayol (pin), adımlar, metin biçimleri
   ui/
     Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, label, card, button, toast)
     Screen.java       Sayfa taban sınıfı: build(), onResume(), onBack(), onSave()/onRestore()
@@ -94,7 +100,9 @@ app/src/main/java/com/batu/androcuts/
     component/        Tekrar kullanılan görünümler — ShortcutCard, Fab, SettingsDrawer, OptionGroup, SwipeToDelete
     dialog/           Pencereler — StepPicker (adım/uygulama seçimi), Sheet (alttan açılan panel tabanı), TimeSheet (çarklı saat seçici), DaySheet (onay kutulu gün seçici)
   Perms.java          Özel izinler: durum, hangi adımın hangi izni istediği, isteme
-  RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi
+  RunService.java     Alarm tetiklenince adımları çalıştıran ön plan servisi; son çalışmayı kaydeder
+  RunActivity.java    Ana ekran kısayolunun görünmez hedefi
+  RunTile.java        Hızlı ayarlar kutucuğu
   ClickService.java   Erişilebilirlik servisi: uygulamayı zorla durdurma
   WakeActivity.java   Ekranı açıp kilit ekranını geçme
   BootReceiver.java   Açılışta alarmları yeniden kurma
@@ -103,12 +111,12 @@ app/src/main/res/values/strings.xml      Arayüz metinleri (varsayılan: İngili
 app/src/main/res/values-tr/strings.xml   Türkçe karşılıkları
 app/src/main/res/values/colors.xml       Açık tema renkleri (koyu: values-night/)
 app/src/test/.../
-  NextTest.java    Zamanlama ve gün metni
+  NextTest.java    Zamanlama, tek seferlik tarih, atlama
   StepsTest.java   Her adım türü (Wi-Fi, ekran, uygulama aç/kapat, bekle) ve adım metinleri
-  StoreTest.java   Ekleme, düzenleme, açma/kapama, silme, alarm kurma, açılışta yeniden kurma
+  StoreTest.java   Ekleme, düzenleme, açma/kapama, silme, alarm kurma, açılışta yeniden kurma, atlama, yedek, kısayol, son çalışma
   LocaleTest.java  Her metnin her dilde olması, Türkçe/İngilizce arayüz, koda sabit metin yazılmaması
-  SettingsTest.java  Ayarlar paneli, dil/tema seçimi ve uygulanması
-  UiTest.java      Ekrandaki tüm eylemler: çalıştır (düzenleme başlığı), anahtar, sil, ekle, düzenle, saat, günler, sıralama, gruplu adım seçici, geri
+  SettingsTest.java  Ayarlar paneli, dil/tema seçimi ve uygulanması, yedek dışa/içe aktarma
+  UiTest.java      Ekrandaki tüm eylemler: çalıştır (düzenleme başlığı), anahtar, sil, ekle, düzenle, saat, günler, sıralama, gruplu adım seçici, geri, uzun basma menüsü, tarih seçimi
 guncelle.sh                      Hızlı güncelleme; -w ile kaydettikçe otomatik
 ```
 

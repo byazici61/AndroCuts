@@ -28,6 +28,34 @@ public class SettingsTest {
     View page() { return ((ViewGroup) act().findViewById(android.R.id.content)).getChildAt(0); }
     SettingsDrawer drawer() { return all(page(), SettingsDrawer.class).get(0); }
 
+    @Test public void backupExportsAndImportsViaFiles() throws Exception {
+        StoreTest.seed(act(), "Mesai başı", "Mesai sonu");
+        click(byDesc(page(), "Ayarlar"));
+        java.io.File f = java.io.File.createTempFile("yedek", ".json");
+        android.net.Uri uri = android.net.Uri.fromFile(f);
+
+        click(byText(page(), "Dışa aktar"));
+        android.content.Intent req = shadowOf(act()).getNextStartedActivityForResult().intent;
+        assertEquals(android.content.Intent.ACTION_CREATE_DOCUMENT, req.getAction());
+        shadowOf(act()).receiveResult(req, android.app.Activity.RESULT_OK, new android.content.Intent().setData(uri));
+        assertEquals("Kestirmeler dışa aktarıldı", org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        assertEquals(Auto.export(act()), new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
+
+        click(byText(page(), "İçe aktar"));
+        req = shadowOf(act()).getNextStartedActivityForResult().intent;
+        assertEquals(android.content.Intent.ACTION_OPEN_DOCUMENT, req.getAction());
+        shadowOf(act()).receiveResult(req, android.app.Activity.RESULT_OK, new android.content.Intent().setData(uri));
+        assertEquals("2 kestirme eklendi", org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        assertEquals(4, Auto.load(act()).length());
+
+        java.nio.file.Files.write(f.toPath(), "bozuk".getBytes());
+        click(byText(page(), "İçe aktar"));
+        req = shadowOf(act()).getNextStartedActivityForResult().intent;
+        shadowOf(act()).receiveResult(req, android.app.Activity.RESULT_OK, new android.content.Intent().setData(uri));
+        assertEquals("Bu dosya bir AndroCuts yedeği değil", org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        assertEquals(4, Auto.load(act()).length());
+    }
+
     @Test public void gearOpensAndCloseButtonScrimAndBackClose() {
         assertEquals(View.GONE, drawer().getVisibility());
         click(byDesc(page(), "Ayarlar"));

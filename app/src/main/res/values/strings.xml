@@ -150,4 +150,20 @@
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="menu_skip_next">Skip next run</string>
+    <string name="menu_unskip">Don\'t skip next run</string>
+    <string name="menu_pin">Add to home screen</string>
+    <string name="pin_unsupported">Your home screen app doesn\'t support shortcuts</string>
+    <string name="skipped_next">Next run will be skipped</string>
+    <string name="last_run">Last run: %1$s</string>
+    <string name="last_run_failed">Last run: %1$s · failed: %2$s</string>
+    <string name="backup">Backup</string>
+    <string name="export">Export</string>
+    <string name="import_">Import</string>
+    <string name="export_done">Shortcuts exported</string>
+    <string name="export_failed">Couldn\'t write the file</string>
+    <string name="import_done">%1$d shortcuts added</string>
+    <string name="import_failed">This file isn\'t an AndroCuts backup</string>
+    <string name="pick_date">On a specific date…</string>
+    <string name="tile_label">Run shortcut</string>
 </resources>

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import java.util.Calendar;
 import org.junit.Test;
 
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner.class) // org.json için
 public class NextTest {
     static Calendar at(int y, int mo, int d, int h, int m) {
         Calendar c = Calendar.getInstance();
@@ -19,6 +20,22 @@ public class NextTest {
 
     @Test public void laterToday() {
         assertEquals(at(2026, 12, 4, 18, 0).getTimeInMillis(), Auto.next(at(2026, 12, 4, 9, 0), 18, 0, 0b0011111));
+    }
+
+    @Test public void oneOffDateRunsOnlyThatDay() throws Exception {
+        org.json.JSONObject o = Auto.make(1, "x", 9, 0, 0b1111111).put("date", "2026-12-24");
+        assertEquals(at(2026, 12, 24, 9, 0).getTimeInMillis(), Auto.nextRun(o, at(2026, 12, 4, 10, 0)));
+        assertEquals("tarih geçti: bir daha çalışmaz", -1, Auto.nextRun(o, at(2026, 12, 24, 9, 1)));
+        assertEquals("bozuk tarih çalışmaz", -1, Auto.nextRun(o.put("date", "bozuk"), at(2026, 12, 4, 10, 0)));
+    }
+
+    @Test public void skipJumpsToTheRunAfter() throws Exception {
+        org.json.JSONObject o = Auto.make(1, "x", 9, 0, 0b1111111);
+        Calendar now = at(2026, 12, 4, 10, 0);
+        o.put("skip", at(2026, 12, 5, 9, 0).getTimeInMillis());
+        assertEquals(at(2026, 12, 6, 9, 0).getTimeInMillis(), Auto.scheduled(o, now));
+        o.put("skip", at(2026, 12, 1, 9, 0).getTimeInMillis()); // eski atlama etkisiz
+        assertEquals(at(2026, 12, 5, 9, 0).getTimeInMillis(), Auto.scheduled(o, now));
     }
 
     @Test public void sameDayNextWeekAndNone() {

@@ -116,8 +116,9 @@ public class StepsTest {
 
     @Test public void runContinuesAfterFailingStep() throws Exception {
         app.getSystemService(WifiManager.class).setWifiEnabled(false);
-        Auto.run(app, new JSONArray().put("WAIT:sayı-değil").put("WIFI_ON"));
+        JSONArray failed = Auto.run(app, new JSONArray().put("WAIT:sayı-değil").put("WIFI_ON"));
         assertTrue(app.getSystemService(WifiManager.class).isWifiEnabled());
+        assertEquals("başarısız adım günlüğe", "[\"WAIT:sayı-değil\"]", failed.toString());
     }
 
     @Test public void runServiceRunsGivenStepsInsteadOfSaved() throws Exception {
@@ -127,6 +128,28 @@ public class StepsTest {
         s.onStartCommand(new android.content.Intent().putExtra("steps", "[\"WIFI_OFF\"]"), 0, 1);
         for (int i = 0; i < 50 && wm.isWifiEnabled(); i++) Thread.sleep(20); // servis ayrı iş parçacığında çalışır
         assertFalse(wm.isWifiEnabled());
+    }
+
+    @Test public void runServiceRecordsLastRun() throws Exception {
+        Auto.save(app, new JSONArray().put(Auto.make(1, "Sabah", 9, 0, 1, "WAIT:bozuk")));
+        RunService s = org.robolectric.Robolectric.buildService(RunService.class).create().get();
+        s.onStartCommand(new android.content.Intent().putExtra("id", 1), 0, 1);
+        for (int i = 0; i < 300 && Auto.find(app, 1).optLong("lastRun") == 0; i++) Thread.sleep(20);
+        assertTrue(Auto.find(app, 1).optLong("lastRun") > 0);
+        assertEquals("[\"WAIT:bozuk\"]", Auto.find(app, 1).optJSONArray("failed").toString());
+    }
+
+    @Test public void runActivityStartsSavedShortcutAndCloses() {
+        Auto.save(app, new JSONArray().put(Auto.make(1, "Sabah", 9, 0, 1, "WIFI_ON")));
+        RunActivity a = org.robolectric.Robolectric.buildActivity(RunActivity.class,
+                new android.content.Intent(RunActivity.ACTION).putExtra("id", 1)).setup().get();
+        android.content.Intent i = shadowOf(a).getNextStartedService();
+        assertEquals(RunService.class.getName(), i.getComponent().getClassName());
+        assertEquals(1, i.getIntExtra("id", -1));
+        assertTrue(a.isFinishing());
+        RunActivity gone = org.robolectric.Robolectric.buildActivity(RunActivity.class,
+                new android.content.Intent(RunActivity.ACTION).putExtra("id", 9)).setup().get();
+        assertNull("silinmiş kestirme çalışmaz", shadowOf(gone).getNextStartedService());
     }
 
     @Test public void runServiceNotifiesWhenShortcutAsksTo() throws Exception {

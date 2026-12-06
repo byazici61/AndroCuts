@@ -26,7 +26,15 @@
         </activity>
         <activity android:name=".WakeActivity" android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"/>
+        <!-- Ana ekran kısayolunun hedefi; başlatıcı kısayolu uygulamanın kimliğiyle açtığı için dışa açık olması gerekmez. -->
+        <!-- taskAffinity boş: uygulamanın açık görevini öne getirmesin, kısayol arka planda çalışsın. -->
+        <activity android:name=".RunActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
+            android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <service android:name=".RunService" android:exported="false"/>
+        <service android:name=".RunTile" android:exported="true" android:label="@string/tile_label"
+            android:icon="@drawable/ic_play_arrow" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
         <service android:name=".ClickService" android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>

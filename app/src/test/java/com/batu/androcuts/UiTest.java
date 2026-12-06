@@ -113,14 +113,70 @@ public class UiTest {
     @Test public void longPressDeletesAfterConfirm() {
         all(page(), ShortcutCard.class).get(0).performLongClick();
         idle();
+        pickItem("Sil");
         AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
         click(d.getButton(DialogInterface.BUTTON_NEGATIVE)); // vazgeç: silinmez
         assertEquals(2, Auto.load(act).length());
         all(page(), ShortcutCard.class).get(0).performLongClick();
         idle();
+        pickItem("Sil");
         click(ShadowAlertDialog.getLatestAlertDialog().getButton(DialogInterface.BUTTON_POSITIVE));
         assertNull(Auto.find(act, 1));
         assertEquals(1, all(page(), ShortcutCard.class).size());
+    }
+
+    @Test public void longPressSkipsNextRunAndUndoes() {
+        all(page(), ShortcutCard.class).get(0).performLongClick();
+        idle();
+        pickItem("Bir sonrakini atla");
+        assertNotNull(byText(page(), "Bir sonraki çalışma atlanacak"));
+        all(page(), ShortcutCard.class).get(0).performLongClick();
+        idle();
+        pickItem("Atlamayı geri al");
+        assertNull(byText(page(), "Bir sonraki çalışma atlanacak"));
+    }
+
+    @Test public void longPressPinsToHomeScreen() {
+        android.content.pm.ShortcutManager sm = act.getSystemService(android.content.pm.ShortcutManager.class);
+        shadowOf(sm).setIsRequestPinShortcutSupported(false);
+        all(page(), ShortcutCard.class).get(0).performLongClick();
+        idle();
+        pickItem("Ana ekrana ekle");
+        assertEquals("Ana ekran uygulaman kısayolları desteklemiyor", ShadowToast.getTextOfLatestToast());
+        shadowOf(sm).setIsRequestPinShortcutSupported(true);
+        all(page(), ShortcutCard.class).get(0).performLongClick();
+        idle();
+        pickItem("Ana ekrana ekle");
+        android.content.pm.ShortcutInfo s = sm.getPinnedShortcuts().get(0);
+        assertEquals("Mesai başı", s.getShortLabel().toString());
+        assertEquals(1, s.getIntent().getIntExtra("id", -1));
+    }
+
+    @Test public void cardShowsLastRunAndFailures() {
+        Auto.update(act, 1, x -> x.put("lastRun", 1).put("failed", new JSONArray().put("WIFI_ON")));
+        ctl.pause().resume();
+        assertNotNull(byText(page(), null, "başarısız: Wi-Fi aç"));
+    }
+
+    @Test public void pickSpecificDateMakesOneOffShortcut() {
+        click(all(page(), ShortcutCard.class).get(0));
+        click(byText(page(), "Hafta içi").getParent());
+        com.batu.androcuts.ui.dialog.DaySheet ds = (com.batu.androcuts.ui.dialog.DaySheet) ShadowDialog.getLatestDialog();
+        click(ds.dateBtn);
+        DatePickerDialog dp = (DatePickerDialog) ShadowDialog.getLatestDialog();
+        dp.updateDate(2030, 0, 15);
+        click(dp.getButton(DialogInterface.BUTTON_POSITIVE));
+        assertFalse("tarih seçilince gün paneli kapanır", ds.isShowing());
+        assertNull(byText(page(), "Hafta içi"));
+        click(byText(page(), "Kaydet"));
+        assertEquals("2030-01-15", Auto.find(act, 1).optString("date"));
+        // Günler yeniden seçilince tek seferlik tarih kalkar
+        click(all(page(), ShortcutCard.class).get(0));
+        click(byText(page(), Auto.when(act, 0b0011111, "2030-01-15")).getParent());
+        ds = (com.batu.androcuts.ui.dialog.DaySheet) ShadowDialog.getLatestDialog();
+        click(byText(ds.getWindow().getDecorView(), "Tamam"));
+        click(byText(page(), "Kaydet"));
+        assertEquals("", Auto.find(act, 1).optString("date"));
     }
 
     @Test public void addingStepAsksForItsMissingPermission() {

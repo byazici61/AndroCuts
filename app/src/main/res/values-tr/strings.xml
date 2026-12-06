@@ -141,4 +141,20 @@
     <string name="theme_auto">Otomatik</string>
     <string name="theme_light">Açık</string>
     <string name="theme_dark">Koyu</string>
+    <string name="menu_skip_next">Bir sonrakini atla</string>
+    <string name="menu_unskip">Atlamayı geri al</string>
+    <string name="menu_pin">Ana ekrana ekle</string>
+    <string name="pin_unsupported">Ana ekran uygulaman kısayolları desteklemiyor</string>
+    <string name="skipped_next">Bir sonraki çalışma atlanacak</string>
+    <string name="last_run">Son çalışma: %1$s</string>
+    <string name="last_run_failed">Son çalışma: %1$s · başarısız: %2$s</string>
+    <string name="backup">Yedek</string>
+    <string name="export">Dışa aktar</string>
+    <string name="import_">İçe aktar</string>
+    <string name="export_done">Kestirmeler dışa aktarıldı</string>
+    <string name="export_failed">Dosya yazılamadı</string>
+    <string name="import_done">%1$d kestirme eklendi</string>
+    <string name="import_failed">Bu dosya bir AndroCuts yedeği değil</string>
+    <string name="pick_date">Belirli bir tarihte…</string>
+    <string name="tile_label">Kestirme çalıştır</string>
 </resources>

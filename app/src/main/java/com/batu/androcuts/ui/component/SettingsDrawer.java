@@ -13,6 +13,7 @@ import static com.batu.androcuts.ui.Ui.*;
 /** Sağdan kayarak açılan ayarlar paneli: dil ve tema. Seçim kaydedilir, Activity yeniden kurulur. */
 public class SettingsDrawer extends FrameLayout {
     private static final int DURATION = 250;
+    public static final int EXPORT = 41, IMPORT = 42; // startActivityForResult istek kodları
     private final View scrim;
     private final LinearLayout panel, perms;
     private ScrollView sheet;
@@ -60,6 +61,22 @@ public class SettingsDrawer extends FrameLayout {
         panel.addView(label(act, act.getString(R.string.permissions)));
         perms = vbox(act);
         panel.addView(perms);
+
+        // Yedek: dosyaya yaz / dosyadan ekle (sonuç MainActivity.onActivityResult'ta)
+        panel.addView(label(act, act.getString(R.string.backup)));
+        LinearLayout backup = new LinearLayout(act);
+        TextView exp = button(act, act.getString(R.string.export), false, v -> act.startActivityForResult(
+                new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(android.content.Intent.EXTRA_TITLE, "androcuts.json"), EXPORT));
+        TextView imp = button(act, act.getString(R.string.import_), false, v -> act.startActivityForResult(
+                new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                        .setType("*/*"), IMPORT)); // bazı dosya yöneticileri .json'u application/json olarak tanımıyor
+        for (TextView b : new TextView[]{exp, imp}) b.setBackground(shape(act, android.graphics.drawable.GradientDrawable.RECTANGLE, R.color.bg, 28));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, -2, 1);
+        blp.rightMargin = dp(act, 8);
+        backup.addView(exp, blp);
+        backup.addView(imp, new LinearLayout.LayoutParams(0, -2, 1));
+        panel.addView(backup);
 
         ScrollView sv = new ScrollView(act); // izinler küçük ekranda sığmayabilir
         sv.setBackgroundColor(act.getColor(R.color.kart));

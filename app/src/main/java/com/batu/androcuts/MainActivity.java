@@ -33,6 +33,33 @@ public class MainActivity extends Activity {
         stack.peek().onSave(out);
     }
 
+    /** Ayarlar panelindeki yedek düğmelerinin seçtiği dosya. */
+    @Override protected void onActivityResult(int req, int res, android.content.Intent data) {
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            if (req == com.batu.androcuts.ui.component.SettingsDrawer.EXPORT) {
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+                    out.write(Auto.export(this).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                com.batu.androcuts.ui.Ui.toast(this, getString(R.string.export_done));
+            } else if (req == com.batu.androcuts.ui.component.SettingsDrawer.IMPORT) {
+                String text;
+                try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
+                    java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream(); // readAllBytes API 33+
+                    byte[] chunk = new byte[8192];
+                    for (int n; (n = in.read(chunk)) > 0; ) buf.write(chunk, 0, n);
+                    text = buf.toString("UTF-8");
+                }
+                int n = Auto.importJson(this, text);
+                com.batu.androcuts.ui.Ui.toast(this, getString(R.string.import_done, n));
+                stack.peek().onResume(); // liste tazelensin
+            }
+        } catch (Exception e) {
+            android.util.Log.e("AndroCuts", "yedek hatası", e);
+            com.batu.androcuts.ui.Ui.toast(this, getString(req == com.batu.androcuts.ui.component.SettingsDrawer.IMPORT ? R.string.import_failed : R.string.export_failed));
+        }
+    }
+
     public void open(Screen s) {
         stack.push(s);
         show(s);

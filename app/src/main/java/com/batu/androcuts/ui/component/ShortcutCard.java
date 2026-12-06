@@ -23,10 +23,19 @@ public class ShortcutCard extends LinearLayout {
         LinearLayout texts = vbox(c);
         texts.addView(text(c, String.format(Locale.ROOT, "%02d:%02d", o.optInt("h"), o.optInt("m")), 28,
                 o.optBoolean("enabled") ? R.color.yazi : R.color.soluk));
-        texts.addView(text(c, o.optString("name") + " · " + Auto.days(c, o.optInt("days")), 15, R.color.yazi));
+        texts.addView(text(c, o.optString("name") + " · " + Auto.when(c, o.optInt("days"), o.optString("date")), 15, R.color.yazi));
         TextView st = text(c, Auto.steps(c, o.optJSONArray("steps")), 13, R.color.soluk);
         st.setPadding(0, dp(c, 4), 0, 0);
         texts.addView(st);
+        // Durum: atlanacaksa onu, yoksa son çalışma (başarısız adım varsa kırmızı)
+        String last = Auto.lastRun(c, o);
+        boolean failed = o.optJSONArray("failed") != null && o.optJSONArray("failed").length() > 0;
+        String status = Auto.skipping(o) ? c.getString(R.string.skipped_next) : last;
+        if (status != null) {
+            TextView stat = text(c, status, 12, failed && !Auto.skipping(o) ? R.color.tehlike : R.color.soluk);
+            stat.setPadding(0, dp(c, 4), 0, 0);
+            texts.addView(stat);
+        }
         addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
 
         Switch sw = new Switch(c);
@@ -38,12 +47,24 @@ public class ShortcutCard extends LinearLayout {
         addView(sw);
 
         setOnClickListener(onEdit);
-        setOnLongClickListener(v -> { confirmDelete(); return true; }); // kaydırmanın erişilebilir karşılığı
+        setOnLongClickListener(v -> { menu(); return true; }); // silme burada da var: kaydırmanın erişilebilir karşılığı
         this.o = o; this.onChanged = onChanged;
     }
 
     private final JSONObject o;
     private final Runnable onChanged;
+
+    /** Uzun basınca: bir sonrakini atla / geri al, ana ekrana ekle, sil. */
+    private void menu() {
+        Context c = getContext();
+        boolean skipping = Auto.skipping(o);
+        String[] items = {c.getString(skipping ? R.string.menu_unskip : R.string.menu_skip_next), c.getString(R.string.menu_pin), c.getString(R.string.delete)};
+        new AlertDialog.Builder(c).setTitle(o.optString("name")).setItems(items, (d, i) -> {
+            if (i == 0) { Auto.skipNext(c, o.optInt("id"), !skipping); onChanged.run(); }
+            else if (i == 1) { if (!Auto.pin(c, o)) toast(c, c.getString(R.string.pin_unsupported)); }
+            else confirmDelete();
+        }).show();
+    }
 
     /** Onay sorup kestirmeyi siler (uzun basış ve sola kaydırıp çöp kutusu). */
     public void confirmDelete() {

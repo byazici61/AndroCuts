@@ -22,6 +22,7 @@ public class EditScreen extends Screen {
     private final JSONObject src;
     private String name;
     private int h, m, days;
+    private String date; // tek seferlik tarih (yyyy-MM-dd); boşsa günlere göre tekrarlar
     private boolean notifyDone; // kestirme bitince bildirim
     private final List<String> steps = new ArrayList<>();
     private LinearLayout stepBox;
@@ -35,6 +36,7 @@ public class EditScreen extends Screen {
         h = src == null ? 9 : src.optInt("h");
         m = src == null ? 0 : src.optInt("m");
         days = src == null ? 0b0011111 : src.optInt("days");
+        date = src == null ? "" : src.optString("date");
         notifyDone = src != null && src.optBoolean("notify");
         if (src != null) { JSONArray s = src.optJSONArray("steps"); for (int i = 0; i < s.length(); i++) steps.add(s.optString(i)); }
     }
@@ -102,16 +104,17 @@ public class EditScreen extends Screen {
         // Günler
         root.addView(label(act, act.getString(R.string.days)));
         LinearLayout dayCard = card(act);
-        TextView daySummary = text(act, Auto.days(act, days), 22, R.color.yazi);
+        TextView daySummary = text(act, Auto.when(act, days, date), 22, R.color.yazi);
         daySummary.setTypeface(null, Typeface.BOLD);
         dayCard.addView(daySummary);
         dayCard.addView(text(act, act.getString(R.string.tap_to_change), 13, R.color.soluk));
-        dayCard.setContentDescription(act.getString(R.string.days_desc, Auto.days(act, days)));
-        dayCard.setOnClickListener(v -> new DaySheet(act, days, d -> {
-            days = d;
-            daySummary.setText(Auto.days(act, d));
-            dayCard.setContentDescription(act.getString(R.string.days_desc, Auto.days(act, d)));
-        }).show());
+        dayCard.setContentDescription(act.getString(R.string.days_desc, Auto.when(act, days, date)));
+        Runnable showDays = () -> {
+            daySummary.setText(Auto.when(act, days, date));
+            dayCard.setContentDescription(act.getString(R.string.days_desc, Auto.when(act, days, date)));
+        };
+        dayCard.setOnClickListener(v -> new DaySheet(act, days, d -> { days = d; date = ""; showDays.run(); },
+                d -> { date = d; showDays.run(); }).show());
         root.addView(dayCard);
 
         // Adımlar
@@ -259,9 +262,13 @@ public class EditScreen extends Screen {
         if (!complete()) return;
         String n = name.trim();
         JSONObject o = Auto.make(0, n, h, m, days, steps.toArray(new String[0]));
-        try { o.put("notify", notifyDone); } catch (org.json.JSONException e) { throw new RuntimeException(e); }
+        try {
+            o.put("notify", notifyDone);
+            if (!date.isEmpty()) o.put("date", date);
+        } catch (org.json.JSONException e) { throw new RuntimeException(e); }
         if (src == null) Auto.add(act, o);
-        else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled")));
+        else Auto.update(act, src.optInt("id"), x -> o.put("id", src.optInt("id")).put("enabled", src.optBoolean("enabled"))
+                .put("skip", x.optLong("skip")).put("lastRun", x.optLong("lastRun")).put("failed", x.optJSONArray("failed"))); // durum korunur
         act.onBackPressed(); // listeye dön; HomeScreen.onResume tazeler
         Perms.ask(act, Perms.BATTERY); // zamanlanmış kestirme pil kısıtlamasında gecikebilir
     }
