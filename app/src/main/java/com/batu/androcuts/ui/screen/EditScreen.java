@@ -216,10 +216,10 @@ public class EditScreen extends Screen {
             num.setTypeface(null, Typeface.BOLD);
             num.setBackground(shape(act, GradientDrawable.OVAL, R.color.bg, 0));
             row.addView(num, new LinearLayout.LayoutParams(dp(act, 30), dp(act, 30)));
-            TextView lbl = text(act, Auto.label(act, steps.get(i)), 16, R.color.yazi);
+            TextView lbl = text(act, Steps.label(act, steps.get(i)), 16, R.color.yazi);
             lbl.setPadding(dp(act, 12), 0, dp(act, 8), 0);
             row.addView(lbl, new LinearLayout.LayoutParams(0, -2, 1));
-            row.addView(icon(act, R.drawable.ic_close, R.color.soluk, act.getString(R.string.delete_step, Auto.label(act, steps.get(i))),
+            row.addView(icon(act, R.drawable.ic_close, R.color.soluk, act.getString(R.string.delete_step, Steps.label(act, steps.get(i))),
                     v -> { steps.remove(idx); renderSteps(); }), new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
             stepBox.addView(row);
         }

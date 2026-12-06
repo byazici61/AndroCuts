@@ -394,7 +394,7 @@ public class UiTest {
         StepsTest.installLauncherApp("com.ornek", "Örnek");
         click(byDesc(page(), "Yeni kestirme"));
         String[] labels = act.getResources().getStringArray(R.array.step_types);
-        assertEquals(Auto.STEP_CODES.length, labels.length);
+        assertEquals(Steps.STEP_CODES.length, labels.length);
         for (int i = 0; i < labels.length; i++) {
             pickStep(labels[i]);
             AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
@@ -416,7 +416,7 @@ public class UiTest {
         List<String> seen = new ArrayList<>();
         for (String[] g : StepPicker.GROUPS) seen.addAll(Arrays.asList(g));
         Collections.sort(seen);
-        List<String> codes = new ArrayList<>(Arrays.asList(Auto.STEP_CODES));
+        List<String> codes = new ArrayList<>(Arrays.asList(Steps.STEP_CODES));
         Collections.sort(codes);
         assertEquals(codes, seen);
         assertEquals(StepPicker.GROUPS.length, act.getResources().getStringArray(R.array.step_groups).length);
@@ -497,7 +497,7 @@ public class UiTest {
     /** Adımı step_types metniyle seçer: önce grubunu, grupta birden çok seçenek varsa sonra kendisini. */
     void pickStep(String label) {
         click(byText(page(), null, "Adım ekle"));
-        String code = Auto.STEP_CODES[Arrays.asList(act.getResources().getStringArray(R.array.step_types)).indexOf(label)];
+        String code = Steps.STEP_CODES[Arrays.asList(act.getResources().getStringArray(R.array.step_types)).indexOf(label)];
         for (int g = 0; g < StepPicker.GROUPS.length; g++) {
             if (!Arrays.asList(StepPicker.GROUPS[g]).contains(code)) continue;
             pickItem(act.getResources().getStringArray(R.array.step_groups)[g]);

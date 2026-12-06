@@ -19,9 +19,9 @@ public class RunService extends Service {
         new Thread(() -> {
             try {
                 JSONObject a = given != null ? null : Auto.find(this, id);
-                if (given != null) Auto.run(this, new JSONArray(given));
+                if (given != null) Steps.run(this, new JSONArray(given));
                 else if (a != null) {
-                    JSONArray failed = Auto.run(this, a.getJSONArray("steps"));
+                    JSONArray failed = Steps.run(this, a.getJSONArray("steps"));
                     long now = System.currentTimeMillis();
                     Auto.update(this, id, x -> x.put("lastRun", now).put("failed", failed)); // kartta son çalışma
                 }

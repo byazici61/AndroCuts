@@ -60,11 +60,11 @@ public class LocaleTest {
         Application app = RuntimeEnvironment.getApplication();
         assertEquals("Weekdays", Auto.days(app, 0b0011111));
         assertEquals("Mon Sun", Auto.days(app, 1 | 1 << 6));
-        assertEquals("Turn Wi-Fi on → Wait 5 s → Open x.y", Auto.steps(app, new JSONArray().put("WIFI_ON").put("WAIT:5").put("OPEN:x.y")));
-        assertEquals("Media volume 40%", Auto.label(app, "VOLUME:MEDIA:40"));
-        assertEquals("Brightness 70%", Auto.label(app, "BRIGHTNESS:70"));
-        assertEquals("Ringer: Silent", Auto.label(app, "RINGER:SILENT"));
-        assertEquals("Turn Do Not Disturb on", Auto.label(app, "DND_ON"));
+        assertEquals("Turn Wi-Fi on → Wait 5 s → Open x.y", Steps.steps(app, new JSONArray().put("WIFI_ON").put("WAIT:5").put("OPEN:x.y")));
+        assertEquals("Media volume 40%", Steps.label(app, "VOLUME:MEDIA:40"));
+        assertEquals("Brightness 70%", Steps.label(app, "BRIGHTNESS:70"));
+        assertEquals("Ringer: Silent", Steps.label(app, "RINGER:SILENT"));
+        assertEquals("Turn Do Not Disturb on", Steps.label(app, "DND_ON"));
         assertEquals("NAME", com.batu.androcuts.ui.Ui.label(app, app.getString(R.string.name)).getText().toString());
 
         StoreTest.seed(app, "Work start", "Work end");

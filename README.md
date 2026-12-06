@@ -92,7 +92,8 @@ Kod değişikliklerini telefona yansıtmak için:
 app/src/main/java/com/batu/androcuts/
   MainActivity.java   Tek Activity: sayfa yığını (open / geri tuşu), dil/tema uygulanması, yedek dosyası okuma/yazma
   AppPrefs.java       Dil ve tema tercihleri; wrap() ile Activity/Service'e uygulanır
-  Auto.java           Saklama (load/save/add/update), yedek (export/importJson), zamanlama (next, tarih, atlama), kısayol (pin), adımlar, metin biçimleri
+  Auto.java           Saklama (load/save/add/update), yedek (export/importJson), zamanlama (next, tarih, atlama), kısayol (pin), gün ve son çalışma metinleri
+  Steps.java          Adım türleri: kodlar (STEP_CODES), çalıştırma (run/step), adım metinleri (label/steps)
   ui/
     Ui.java           Ortak görünüm yardımcıları (dp, vbox, shape, text, label, card, button, toast)
     Screen.java       Sayfa taban sınıfı: build(), onResume(), onBack(), onSave()/onRestore()

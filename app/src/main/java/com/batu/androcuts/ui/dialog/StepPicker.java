@@ -7,11 +7,11 @@ import android.text.InputType;
 import android.view.*;
 import android.widget.*;
 import com.batu.androcuts.ui.Ui;
-import com.batu.androcuts.Auto;
+import com.batu.androcuts.Steps;
 import com.batu.androcuts.R;
 import java.util.*;
 
-/** Adım türü (gerekirse uygulama / saniye) seçtirip adım kodunu döner. Yeni adım türü: Auto.STEP_CODES + strings.xml step_types (tüm dillerde) + bir GROUPS grubu + Auto.step/label. */
+/** Adım türü (gerekirse uygulama / saniye) seçtirip adım kodunu döner. Yeni adım türü: Steps.STEP_CODES + strings.xml step_types (tüm dillerde) + bir GROUPS grubu + Steps.step/label. */
 public final class StepPicker {
     private StepPicker() {}
 
@@ -40,7 +40,7 @@ public final class StepPicker {
     }
 
     static String typeName(Context c, String code) {
-        return c.getResources().getStringArray(R.array.step_types)[Arrays.asList(Auto.STEP_CODES).indexOf(code)];
+        return c.getResources().getStringArray(R.array.step_types)[Arrays.asList(Steps.STEP_CODES).indexOf(code)];
     }
 
     /** Başlığında bir önceki pencereye dönen ← olan pencere. Ok basılınca bu pencere kapanır, back açılır. */
@@ -87,9 +87,9 @@ public final class StepPicker {
             case "WAIT": case "VIBRATE": case "TIMEOUT":
                 askNumber(c, title, c.getString(R.string.how_many_seconds), R.string.seconds, 1, 86400, back, n -> cb.on(code + ":" + n)); break;
             case "BRIGHTNESS": askNumber(c, title, c.getString(R.string.ask_percent), R.string.percent_hint, 0, 100, back, n -> cb.on(code + ":" + n)); break;
-            case "RINGER": choose(c, title, R.array.ringer_modes, Auto.RINGER_CODES, back, m -> cb.on(code + ":" + m)); break;
-            case "MEDIA": choose(c, title, R.array.media_actions, Auto.MEDIA_CODES, back, m -> cb.on(code + ":" + m)); break;
-            case "VOLUME": choose(c, title, R.array.volume_streams, Auto.VOLUME_STREAMS, back,
+            case "RINGER": choose(c, title, R.array.ringer_modes, Steps.RINGER_CODES, back, m -> cb.on(code + ":" + m)); break;
+            case "MEDIA": choose(c, title, R.array.media_actions, Steps.MEDIA_CODES, back, m -> cb.on(code + ":" + m)); break;
+            case "VOLUME": choose(c, title, R.array.volume_streams, Steps.VOLUME_STREAMS, back,
                     st -> askNumber(c, title, c.getString(R.string.ask_percent), R.string.percent_hint, 0, 100,
                             () -> pickCode(c, code, cb, back), n -> cb.on(code + ":" + st + ":" + n))); break;
             case "URL": askText(c, title, c.getString(R.string.ask_url), InputType.TYPE_TEXT_VARIATION_URI, back,

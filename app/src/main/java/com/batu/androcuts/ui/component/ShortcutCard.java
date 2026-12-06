@@ -25,7 +25,7 @@ public class ShortcutCard extends LinearLayout {
                 o.optBoolean("enabled") ? R.color.yazi : R.color.soluk);
         texts.addView(time);
         texts.addView(text(c, o.optString("name") + " · " + Auto.when(c, o.optInt("days"), o.optString("date")), 15, R.color.yazi));
-        TextView st = text(c, Auto.steps(c, o.optJSONArray("steps")), 13, R.color.soluk);
+        TextView st = text(c, Steps.steps(c, o.optJSONArray("steps")), 13, R.color.soluk);
         st.setPadding(0, dp(c, 4), 0, 0);
         texts.addView(st);
         // Durum: atlanacaksa onu, yoksa son çalışma (başarısız adım varsa kırmızı)

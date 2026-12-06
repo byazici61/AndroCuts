@@ -15,7 +15,7 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 
-/** Her adım türünün (Auto.step) gerçekten ilgili Android çağrısını yaptığını doğrular. */
+/** Her adım türünün (Steps.step) gerçekten ilgili Android çağrısını yaptığını doğrular. */
 @RunWith(RobolectricTestRunner.class)
 @org.robolectric.annotation.Config(qualifiers = "tr") // metin beklentileri Türkçe; diğer diller LocaleTest'te
 public class StepsTest {
@@ -26,14 +26,14 @@ public class StepsTest {
 
     @Test public void wifiOnOff() throws Exception {
         WifiManager wm = app.getSystemService(WifiManager.class);
-        Auto.step(app, "WIFI_OFF");
+        Steps.step(app, "WIFI_OFF");
         assertFalse(wm.isWifiEnabled());
-        Auto.step(app, "WIFI_ON");
+        Steps.step(app, "WIFI_ON");
         assertTrue(wm.isWifiEnabled());
     }
 
     @Test public void screenOnStartsWakeActivityWithWakeLock() throws Exception {
-        Auto.step(app, "SCREEN_ON");
+        Steps.step(app, "SCREEN_ON");
         Intent i = shadowOf(app).getNextStartedActivity();
         assertEquals(WakeActivity.class.getName(), i.getComponent().getClassName());
         assertNotNull(org.robolectric.shadows.ShadowPowerManager.getLatestWakeLock());
@@ -44,23 +44,23 @@ public class StepsTest {
         shadowOf(dpm).setActiveAdmin(new ComponentName(app, AdminReceiver.class));
         android.app.KeyguardManager km = app.getSystemService(android.app.KeyguardManager.class);
         assertFalse(km.isKeyguardLocked());
-        Auto.step(app, "SCREEN_OFF");
+        Steps.step(app, "SCREEN_OFF");
         assertTrue(km.isKeyguardLocked()); // Robolectric lockNow kilidi işaretler
     }
 
     @Test public void openLaunchesApp() throws Exception {
         installLauncherApp("com.ornek", "Örnek");
-        Auto.step(app, "OPEN:com.ornek");
+        Steps.step(app, "OPEN:com.ornek");
         assertEquals("com.ornek", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
     }
 
     @Test public void openMissingAppDoesNothing() throws Exception {
-        Auto.step(app, "OPEN:yok.boyle.uygulama");
+        Steps.step(app, "OPEN:yok.boyle.uygulama");
         assertNull(shadowOf(app).getNextStartedActivity());
     }
 
     @Test public void closeWithoutAccessibilityGoesHome() throws Exception {
-        Auto.step(app, "CLOSE:com.ornek");
+        Steps.step(app, "CLOSE:com.ornek");
         Intent i = shadowOf(app).getNextStartedActivity();
         assertEquals(Intent.ACTION_MAIN, i.getAction());
         assertTrue(i.hasCategory(Intent.CATEGORY_HOME));
@@ -69,7 +69,7 @@ public class StepsTest {
     @Test public void closeWithAccessibilityOpensAppSettings() throws Exception {
         ClickService cs = Robolectric.setupService(ClickService.class);
         ClickService.instance = cs;
-        Auto.step(app, "CLOSE:com.ornek"); // düğme bulunamaz, zaman aşımıyla döner
+        Steps.step(app, "CLOSE:com.ornek"); // düğme bulunamaz, zaman aşımıyla döner
         Intent i = shadowOf(cs).getNextStartedActivity();
         assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, i.getAction());
         assertEquals("package:com.ornek", i.getDataString());
@@ -79,16 +79,16 @@ public class StepsTest {
         ClickService cs = Robolectric.setupService(ClickService.class);
         ClickService.instance = cs;
         installLauncherApp("com.ornek", "Örnek");
-        Auto.step(app, "CLOSE_ALL"); // test ortamında son uygulamalar ekranı yok: buton bulunamaz, eve dönüp yedek yola geçer
+        Steps.step(app, "CLOSE_ALL"); // test ortamında son uygulamalar ekranı yok: buton bulunamaz, eve dönüp yedek yola geçer
         assertEquals(java.util.Arrays.asList(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS,
                 android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME), shadowOf(cs).getGlobalActionsPerformed());
     }
 
     @Test public void closeAllWithoutAccessibilityDoesNotCrash() throws Exception {
         installLauncherApp("com.ornek", "Örnek");
-        Auto.step(app, "CLOSE_ALL"); // yalnızca arka plan işlemlerini öldürür
+        Steps.step(app, "CLOSE_ALL"); // yalnızca arka plan işlemlerini öldürür
         assertNull(shadowOf(app).getNextStartedActivity());
-        assertEquals("Tüm uygulamaları kapat", Auto.label(app, "CLOSE_ALL"));
+        assertEquals("Tüm uygulamaları kapat", Steps.label(app, "CLOSE_ALL"));
     }
 
     @Test public void everyStepWithSpecialNeedsMapsToAPermission() {
@@ -105,18 +105,18 @@ public class StepsTest {
 
     @Test public void waitSleeps() throws Exception {
         long t = System.currentTimeMillis();
-        Auto.step(app, "WAIT:1");
+        Steps.step(app, "WAIT:1");
         assertTrue(System.currentTimeMillis() - t >= 1000);
     }
 
     @Test public void unknownStepIgnored() throws Exception {
-        Auto.step(app, "BILINMEYEN");
+        Steps.step(app, "BILINMEYEN");
         assertNull(shadowOf(app).getNextStartedActivity());
     }
 
     @Test public void runContinuesAfterFailingStep() throws Exception {
         app.getSystemService(WifiManager.class).setWifiEnabled(false);
-        JSONArray failed = Auto.run(app, new JSONArray().put("WAIT:sayı-değil").put("WIFI_ON"));
+        JSONArray failed = Steps.run(app, new JSONArray().put("WAIT:sayı-değil").put("WIFI_ON"));
         assertTrue(app.getSystemService(WifiManager.class).isWifiEnabled());
         assertEquals("başarısız adım günlüğe", "[\"WAIT:sayı-değil\"]", failed.toString());
     }
@@ -177,9 +177,9 @@ public class StepsTest {
 
     @Test public void bluetoothOnOff() throws Exception {
         android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
-        Auto.step(app, "BT_ON");
+        Steps.step(app, "BT_ON");
         assertTrue(bt.isEnabled());
-        Auto.step(app, "BT_OFF");
+        Steps.step(app, "BT_OFF");
         assertFalse(bt.isEnabled());
     }
 
@@ -190,61 +190,61 @@ public class StepsTest {
         shadowOf(flash).set(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE, true);
         shadowOf(cm).addCamera("on", noFlash); // ön kamera: flaş yok
         shadowOf(cm).addCamera("arka", flash);
-        Auto.step(app, "FLASH_ON");
+        Steps.step(app, "FLASH_ON");
         assertTrue(shadowOf(cm).getTorchMode("arka"));
-        Auto.step(app, "FLASH_OFF");
+        Steps.step(app, "FLASH_OFF");
         assertFalse(shadowOf(cm).getTorchMode("arka"));
     }
 
     @Test public void doNotDisturbOnOff() throws Exception {
         android.app.NotificationManager nm = app.getSystemService(android.app.NotificationManager.class);
         shadowOf(nm).setNotificationPolicyAccessGranted(true);
-        Auto.step(app, "DND_ON");
+        Steps.step(app, "DND_ON");
         assertEquals(android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY, nm.getCurrentInterruptionFilter());
-        Auto.step(app, "DND_OFF");
+        Steps.step(app, "DND_OFF");
         assertEquals(android.app.NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter());
     }
 
     @Test public void ringerModes() throws Exception {
         android.media.AudioManager am = app.getSystemService(android.media.AudioManager.class);
-        Auto.step(app, "RINGER:SILENT");
+        Steps.step(app, "RINGER:SILENT");
         assertEquals(android.media.AudioManager.RINGER_MODE_SILENT, am.getRingerMode());
-        Auto.step(app, "RINGER:VIBRATE");
+        Steps.step(app, "RINGER:VIBRATE");
         assertEquals(android.media.AudioManager.RINGER_MODE_VIBRATE, am.getRingerMode());
-        Auto.step(app, "RINGER:NORMAL");
+        Steps.step(app, "RINGER:NORMAL");
         assertEquals(android.media.AudioManager.RINGER_MODE_NORMAL, am.getRingerMode());
     }
 
     @Test public void volumeIsPercentOfMax() throws Exception {
         android.media.AudioManager am = app.getSystemService(android.media.AudioManager.class);
         int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
-        Auto.step(app, "VOLUME:MEDIA:50");
+        Steps.step(app, "VOLUME:MEDIA:50");
         assertEquals(Math.round(max * 0.5f), am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));
-        Auto.step(app, "VOLUME:ALARM:100");
+        Steps.step(app, "VOLUME:ALARM:100");
         assertEquals(am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM), am.getStreamVolume(android.media.AudioManager.STREAM_ALARM));
-        Auto.step(app, "VOLUME:RING:0");
+        Steps.step(app, "VOLUME:RING:0");
         assertEquals(0, am.getStreamVolume(android.media.AudioManager.STREAM_RING));
-        Auto.step(app, "VOLUME:MEDIA:900"); // bozuk veri 100'e çekilir
+        Steps.step(app, "VOLUME:MEDIA:900"); // bozuk veri 100'e çekilir
         assertEquals(max, am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));
     }
 
     @Test public void brightnessAndTimeout() throws Exception {
         android.content.ContentResolver cr = app.getContentResolver();
-        Auto.step(app, "BRIGHTNESS:100");
+        Steps.step(app, "BRIGHTNESS:100");
         assertEquals(255, android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS));
         assertEquals(android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL,
                 android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE));
-        Auto.step(app, "BRIGHTNESS:0"); // 0 ekranı karartmasın diye en az 1
+        Steps.step(app, "BRIGHTNESS:0"); // 0 ekranı karartmasın diye en az 1
         assertEquals(1, android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_BRIGHTNESS));
-        Auto.step(app, "TIMEOUT:30");
+        Steps.step(app, "TIMEOUT:30");
         assertEquals(30000, android.provider.Settings.System.getInt(cr, android.provider.Settings.System.SCREEN_OFF_TIMEOUT));
     }
 
     @Test public void mediaKeys() throws Exception {
         android.media.AudioManager am = app.getSystemService(android.media.AudioManager.class);
-        Auto.step(app, "MEDIA:PLAY_PAUSE");
-        Auto.step(app, "MEDIA:NEXT");
-        Auto.step(app, "MEDIA:PREVIOUS");
+        Steps.step(app, "MEDIA:PLAY_PAUSE");
+        Steps.step(app, "MEDIA:NEXT");
+        Steps.step(app, "MEDIA:PREVIOUS");
         java.util.List<android.view.KeyEvent> ev = shadowOf(am).getDispatchedMediaKeyEvents();
         assertEquals(6, ev.size()); // her tuş için bas + bırak
         assertEquals(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, ev.get(0).getKeyCode());
@@ -254,14 +254,14 @@ public class StepsTest {
     }
 
     @Test public void openLink() throws Exception {
-        Auto.step(app, "URL:https://teams.microsoft.com/l/meetup");
+        Steps.step(app, "URL:https://teams.microsoft.com/l/meetup");
         Intent i = shadowOf(app).getNextStartedActivity();
         assertEquals(Intent.ACTION_VIEW, i.getAction());
         assertEquals("https://teams.microsoft.com/l/meetup", i.getDataString());
     }
 
     @Test public void showNotification() throws Exception {
-        Auto.step(app, "NOTIFY:Mesai bitti: çıkış yap"); // metinde ':' olabilir
+        Steps.step(app, "NOTIFY:Mesai bitti: çıkış yap"); // metinde ':' olabilir
         java.util.List<android.app.Notification> all = shadowOf(app.getSystemService(android.app.NotificationManager.class)).getAllNotifications();
         assertEquals(1, all.size());
         assertEquals("Mesai bitti: çıkış yap", all.get(0).extras.getString(android.app.Notification.EXTRA_TITLE));
@@ -270,7 +270,7 @@ public class StepsTest {
 
     @Test public void vibrate() throws Exception {
         android.os.Vibrator v = app.getSystemService(android.os.Vibrator.class);
-        Auto.step(app, "VIBRATE:2");
+        Steps.step(app, "VIBRATE:2");
         assertTrue(shadowOf(v).isVibrating());
         assertEquals(2000, shadowOf(v).getMilliseconds());
     }
@@ -278,39 +278,39 @@ public class StepsTest {
     @Test public void everyStepCodeHasLabelInBothLanguages() {
         // Parametresiz her kodun seçicide okunur bir adı olmalı; ham kod görünmemeli.
         String[] labels = app.getResources().getStringArray(R.array.step_types);
-        assertEquals(Auto.STEP_CODES.length, labels.length);
-        for (int i = 0; i < labels.length; i++) assertNotEquals(Auto.STEP_CODES[i], labels[i]);
+        assertEquals(Steps.STEP_CODES.length, labels.length);
+        for (int i = 0; i < labels.length; i++) assertNotEquals(Steps.STEP_CODES[i], labels[i]);
     }
 
     @Test public void brokenParametersDoNotCrashLabels() {
-        assertEquals("VOLUME:x", Auto.label(app, "VOLUME:x"));
-        assertEquals("BRIGHTNESS:abc", Auto.label(app, "BRIGHTNESS:abc"));
+        assertEquals("VOLUME:x", Steps.label(app, "VOLUME:x"));
+        assertEquals("BRIGHTNESS:abc", Steps.label(app, "BRIGHTNESS:abc"));
     }
 
     @Test public void labels() {
         installLauncherApp("com.ornek", "Örnek");
-        assertEquals("Wi-Fi aç", Auto.label(app, "WIFI_ON"));
-        assertEquals("Wi-Fi kapat", Auto.label(app, "WIFI_OFF"));
-        assertEquals("Ekranı aç", Auto.label(app, "SCREEN_ON"));
-        assertEquals("Ekranı kapat", Auto.label(app, "SCREEN_OFF"));
-        assertEquals("Örnek aç", Auto.label(app, "OPEN:com.ornek"));
-        assertEquals("Örnek kapat", Auto.label(app, "CLOSE:com.ornek"));
-        assertEquals("yok.boyle kapat", Auto.label(app, "CLOSE:yok.boyle")); // kurulu değilse paket adı
-        assertEquals("5 sn bekle", Auto.label(app, "WAIT:5"));
-        assertEquals("Bluetooth aç", Auto.label(app, "BT_ON"));
-        assertEquals("Feneri kapat", Auto.label(app, "FLASH_OFF"));
-        assertEquals("Rahatsız Etmeyin aç", Auto.label(app, "DND_ON"));
-        assertEquals("Zil modu: Titreşim", Auto.label(app, "RINGER:VIBRATE"));
-        assertEquals("Alarm sesi %70", Auto.label(app, "VOLUME:ALARM:70"));
-        assertEquals("Parlaklık %30", Auto.label(app, "BRIGHTNESS:30"));
-        assertEquals("Ekran zaman aşımı 60 sn", Auto.label(app, "TIMEOUT:60"));
-        assertEquals("Medya: Çal/Duraklat", Auto.label(app, "MEDIA:PLAY_PAUSE"));
-        assertEquals("Bağlantı aç: https://a.b", Auto.label(app, "URL:https://a.b"));
-        assertEquals("Bildirim: Merhaba", Auto.label(app, "NOTIFY:Merhaba"));
-        assertEquals("3 sn titret", Auto.label(app, "VIBRATE:3"));
-        assertEquals("XYZ", Auto.label(app, "XYZ"));
-        assertEquals("Wi-Fi aç → 5 sn bekle", Auto.steps(app, new JSONArray().put("WIFI_ON").put("WAIT:5")));
-        assertEquals("(adım yok)", Auto.steps(app, new JSONArray()));
+        assertEquals("Wi-Fi aç", Steps.label(app, "WIFI_ON"));
+        assertEquals("Wi-Fi kapat", Steps.label(app, "WIFI_OFF"));
+        assertEquals("Ekranı aç", Steps.label(app, "SCREEN_ON"));
+        assertEquals("Ekranı kapat", Steps.label(app, "SCREEN_OFF"));
+        assertEquals("Örnek aç", Steps.label(app, "OPEN:com.ornek"));
+        assertEquals("Örnek kapat", Steps.label(app, "CLOSE:com.ornek"));
+        assertEquals("yok.boyle kapat", Steps.label(app, "CLOSE:yok.boyle")); // kurulu değilse paket adı
+        assertEquals("5 sn bekle", Steps.label(app, "WAIT:5"));
+        assertEquals("Bluetooth aç", Steps.label(app, "BT_ON"));
+        assertEquals("Feneri kapat", Steps.label(app, "FLASH_OFF"));
+        assertEquals("Rahatsız Etmeyin aç", Steps.label(app, "DND_ON"));
+        assertEquals("Zil modu: Titreşim", Steps.label(app, "RINGER:VIBRATE"));
+        assertEquals("Alarm sesi %70", Steps.label(app, "VOLUME:ALARM:70"));
+        assertEquals("Parlaklık %30", Steps.label(app, "BRIGHTNESS:30"));
+        assertEquals("Ekran zaman aşımı 60 sn", Steps.label(app, "TIMEOUT:60"));
+        assertEquals("Medya: Çal/Duraklat", Steps.label(app, "MEDIA:PLAY_PAUSE"));
+        assertEquals("Bağlantı aç: https://a.b", Steps.label(app, "URL:https://a.b"));
+        assertEquals("Bildirim: Merhaba", Steps.label(app, "NOTIFY:Merhaba"));
+        assertEquals("3 sn titret", Steps.label(app, "VIBRATE:3"));
+        assertEquals("XYZ", Steps.label(app, "XYZ"));
+        assertEquals("Wi-Fi aç → 5 sn bekle", Steps.steps(app, new JSONArray().put("WIFI_ON").put("WAIT:5")));
+        assertEquals("(adım yok)", Steps.steps(app, new JSONArray()));
     }
 
     /** Başlatıcıda görünen sahte bir uygulama kurar. */
